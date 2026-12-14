@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { loadPlayer } from '@/lib/player';
 import { query } from '@/lib/db';
+import { companyOf, companyView, loadCompany } from '@/lib/company';
 import { money } from '@/lib/game';
 import Icon from '@/components/Icon';
 import CheckIn from '@/components/CheckIn';
@@ -32,9 +33,9 @@ function Login({ erreur }) {
 
 const TILES = [
   { href: '/sacoche', title: 'Sacoche', text: 'Tes objets, ton argent et ton équipement.', icon: 'bag', lock: true },
-  { href: '/metiers', title: 'Métiers', text: 'Les entreprises de la ville et leurs horaires.', icon: 'work', lock: true },
-  { href: '/actions', title: 'Actions', text: 'Les animations RP de ton personnage.', icon: 'bolt', lock: true },
-  { href: '/telegraphe', title: 'Télégraphe', text: 'Envoie et reçois des télégrammes.', icon: 'wire', lock: true },
+  { href: '/metiers', title: 'Métiers', text: 'Ton entreprise et celles de la ville : postule quand elles recrutent.', icon: 'work', lock: true },
+  { href: '/actions', title: 'Actions', text: 'Actions joueurs /me et /do, coma.', icon: 'bolt', lock: true },
+  { href: '/telegraphe', title: 'Télégraphe', text: 'Ta boîte postale et ton numéro de télégramme.', icon: 'wire', lock: true },
 ];
 
 export default async function Home({ searchParams }) {
@@ -47,6 +48,12 @@ export default async function Home({ searchParams }) {
     'SELECT id, kind, title, payload, created_at FROM notifications WHERE discord_id = $1 AND read_at IS NULL ORDER BY created_at DESC LIMIT 10',
     [user.discord_id],
   );
+  const myCo = await companyOf({ query }, user.discord_id);
+  let job = null;
+  if (myCo) {
+    const v = companyView(await loadCompany({ query }, myCo), user.discord_id);
+    job = `${v.role === 'boss' ? v.leaderTitle : v.members.find((m) => m.id === user.discord_id)?.grade} · ${v.name}`;
+  }
   const tiles = user.is_staff
     ? [...TILES, { href: '/staff', title: 'Staff', text: 'Les outils de l’équipe After Story.', icon: 'star' }]
     : TILES;
@@ -59,7 +66,7 @@ export default async function Home({ searchParams }) {
           Salut, <span style={{ color: 'var(--red-bright)' }}>{c.prenom}</span>
         </h1>
         <div className="chips">
-          <span className="chip">Sans métier</span>
+          <span className="chip">{job ?? 'Sans métier'}</span>
           <span className="chip">{money(c.cash_cents)} en poche</span>
           <span className="chip">Banque : {money(c.bank_cents)}</span>
         </div>

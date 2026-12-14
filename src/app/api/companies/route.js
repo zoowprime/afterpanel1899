@@ -19,7 +19,15 @@ export const POST = route(async ({ user, body }) => {
       const { rows: [{ n }] } = await client.query('SELECT COUNT(*) AS n FROM companies WHERE type_key = $1', [type.key]);
       if (Number(n) >= type.max) throw new GameError(`${type.label} : complet (${type.max} / ${type.max}).`);
       const name = str(body.name, 60) || type.label;
-      await client.query('INSERT INTO companies (type_key, name, owner_id, created_by) VALUES ($1, $2, $3, $4)', [type.key, name, owner, user.discord_id]);
+      const { rows: [mine] } = await client.query('SELECT company_id FROM company_members WHERE discord_id = $1', [owner]);
+      if (mine) throw new GameError(`${rpName(c)} est déjà employé dans une entreprise.`);
+      const { rows: [created] } = await client.query(
+        'INSERT INTO companies (type_key, name, owner_id, created_by) VALUES ($1, $2, $3, $4) RETURNING id',
+        [type.key, name, owner, user.discord_id],
+      );
+      for (const [n, g] of type.grades.entries()) {
+        await client.query('INSERT INTO company_grades (company_id, name, rank) VALUES ($1, $2, $3)', [created.id, g, n + 1]);
+      }
       await addHistory(client, c.id, user.discord_id, 'Entreprise créée', `${name} (${type.label}), patron : ${rpName(c)}`);
       await notify(client, owner, 'company', `Le staff t’a confié l’entreprise « ${name} ».`);
       return { log: { emoji: '🏛️', title: 'Entreprise créée', fields: [

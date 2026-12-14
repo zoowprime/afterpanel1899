@@ -34,6 +34,10 @@ CREATE TABLE IF NOT EXISTS characters (
   stats_updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   en_jeu_since     TEXT,
   last_check_at    TEXT,
+  coma_until       TEXT,
+  coma_reason      TEXT,
+  coma_by          TEXT,
+  telegram_number  TEXT,
   created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -77,12 +81,101 @@ CREATE TABLE IF NOT EXISTS companies (
   name        TEXT NOT NULL,
   owner_id    TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
   created_by  TEXT,
+  city        TEXT,
+  description TEXT,
+  is_open     INTEGER NOT NULL DEFAULT 0,
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS companies_type_idx ON companies (type_key);
+
+-- Grades d'une entreprise, définis par le patron (rank : 1 = le plus bas).
+CREATE TABLE IF NOT EXISTS company_grades (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  rank        INTEGER NOT NULL
+);
+
+-- Employés (le patron n'y est pas : c'est companies.owner_id). Un joueur = une seule entreprise.
+CREATE TABLE IF NOT EXISTS company_members (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  discord_id  TEXT NOT NULL UNIQUE REFERENCES users(discord_id) ON DELETE CASCADE,
+  grade_id    INTEGER REFERENCES company_grades(id) ON DELETE SET NULL,
+  is_co       INTEGER NOT NULL DEFAULT 0,
+  joined_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Stockage de l'entreprise (150 kg).
+CREATE TABLE IF NOT EXISTS company_storage (
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  item_key    TEXT NOT NULL,
+  quantity    INTEGER NOT NULL CHECK (quantity > 0),
+  PRIMARY KEY (company_id, item_key)
+);
+
+-- Candidatures envoyées depuis Métiers.
+CREATE TABLE IF NOT EXISTS applications (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  discord_id  TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  message     TEXT,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  decided_by  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  decided_at  TEXT
+);
+
+-- Télégrammes : la boîte postale de chaque joueur.
+CREATE TABLE IF NOT EXISTS telegrams (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  to_id       TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  from_id     TEXT,
+  from_label  TEXT NOT NULL,
+  from_number TEXT,
+  to_label    TEXT,
+  to_number   TEXT,
+  to_deleted  INTEGER NOT NULL DEFAULT 0,
+  from_deleted INTEGER NOT NULL DEFAULT 0,
+  subject     TEXT NOT NULL,
+  body        TEXT,
+  kind        TEXT NOT NULL DEFAULT 'message',
+  ref_id      INTEGER,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  read_at     TEXT
+);
+CREATE INDEX IF NOT EXISTS telegrams_to_idx ON telegrams (to_id, created_at DESC);
+
+-- Carnet d'adresses du Télégraphe.
+CREATE TABLE IF NOT EXISTS telegram_contacts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id    TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  number      TEXT NOT NULL,
+  label       TEXT NOT NULL,
+  UNIQUE (owner_id, number)
+);
+
+-- Actions joueurs (/me, /do) : visibles 2 minutes sur la page Actions.
+CREATE TABLE IF NOT EXISTS player_actions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  author_id   TEXT NOT NULL,
+  kind        TEXT NOT NULL,
+  text        TEXT NOT NULL,
+  anonymous   INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS player_actions_time_idx ON player_actions (created_at);
 `;
 
 // Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).
 export const MIGRATIONS = [
   'ALTER TABLE users ADD COLUMN is_moderator INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE companies ADD COLUMN city TEXT',
+  'ALTER TABLE companies ADD COLUMN description TEXT',
+  'ALTER TABLE companies ADD COLUMN is_open INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE characters ADD COLUMN coma_until TEXT',
+  'ALTER TABLE characters ADD COLUMN coma_reason TEXT',
+  'ALTER TABLE characters ADD COLUMN coma_by TEXT',
+  'ALTER TABLE characters ADD COLUMN telegram_number TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS characters_telegram_idx ON characters (telegram_number)',
 ];

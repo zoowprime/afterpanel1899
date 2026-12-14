@@ -136,3 +136,13 @@ export const STARTER_KIT = [
   ['conserve', 1],
 ];
 export const STARTER_CASH_CENTS = 1250; // 12,50 $
+
+/** Coma : le personnage ne peut plus agir jusqu'à coma_until. */
+export const COMA_MINUTES = 15;
+export function comaUntil(c, now = new Date()) {
+  const t = c?.coma_until ? new Date(c.coma_until) : null;
+  return t && t > now ? t : null;
+}
+export function assertNotComa(c) {
+  if (comaUntil(c)) throw new GameError('Ton personnage est dans le coma : attends la fin du coma.');
+}

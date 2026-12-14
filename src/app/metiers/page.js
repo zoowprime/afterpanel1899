@@ -1,6 +1,40 @@
-import Soon from '@/components/Soon';
+import Locked from '@/components/Locked';
+import Metiers from '@/components/Metiers';
+import { loadPlayer } from '@/lib/player';
+import { query } from '@/lib/db';
+import { companyOf, companyView, loadCompany } from '@/lib/company';
+import { loadInventory } from '@/lib/game';
+import { CITIES } from '@/lib/companies';
 
-export default function Metiers() {
-  return <Soon title="Métiers" text="Ton travail, les entreprises de la ville et leurs horaires."
-    items={['Ton métier et ton grade', 'Les entreprises de la ville, ouvertes ou fermées', 'Postuler dans une entreprise', 'La partie illégale']} />;
+export default async function MetiersPage() {
+  const { user, character: c, enJeu } = await loadPlayer();
+  if (!enJeu) return <Locked title="Métiers" />;
+  const me = user.discord_id;
+  const db = { query };
+
+  const { rows: ids } = await query('SELECT id FROM companies ORDER BY is_open DESC, name');
+  const all = [];
+  for (const { id } of ids) all.push(companyView(await loadCompany(db, id), me));
+  const myId = await companyOf(db, me);
+  const mine = all.find((x) => x.id === myId) ?? null;
+
+  const { rows: apps } = await query("SELECT company_id FROM applications WHERE discord_id = $1 AND status = 'pending'", [me]);
+  const inv = await loadInventory(c.id);
+
+  return (
+    <main className="page">
+      <div className="page-title"><h1>Métiers</h1></div>
+      <p className="page-sub">Ton entreprise et celles de la ville. Quand une entreprise est ouverte, tu peux y postuler : ta candidature part par télégramme chez son chef.</p>
+      <Metiers
+        me={me}
+        mine={mine}
+        companies={all.map(({ id, name, typeLabel, leaderTitle, leader, city, description, isOpen, employees, maxEmployees }) =>
+          ({ id, name, typeLabel, leaderTitle, leader, city, description, isOpen, employees, maxEmployees }))}
+        pending={apps.map((a) => a.company_id)}
+        employed={Boolean(myId)}
+        cities={CITIES}
+        bag={inv.items.filter((i) => i.key !== 'certificat').map((i) => ({ key: i.key, name: i.name, quantity: i.quantity, image: i.image }))}
+      />
+    </main>
+  );
 }

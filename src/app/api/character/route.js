@@ -1,6 +1,7 @@
 import { route, ok, fail, str } from '@/lib/api';
 import { transaction } from '@/lib/db';
 import { addHistory, addItem, getCharacter, rpName, STARTER_CASH_CENTS, STARTER_KIT } from '@/lib/game';
+import { ensureTelegramNumber } from '@/lib/company';
 import { BIRTH_MAX, BIRTH_MIN, rpAge } from '@/lib/identity';
 import { sendLog } from '@/lib/discord';
 
@@ -42,6 +43,7 @@ export const POST = route(async ({ user, body }) => {
     );
     const c = rows[0];
     for (const [key, qty] of STARTER_KIT) await addItem(client, c.id, key, qty);
+    await ensureTelegramNumber(client, c);
     await addHistory(client, c.id, user.discord_id, 'Personnage créé', rpName(c));
     return c;
   });

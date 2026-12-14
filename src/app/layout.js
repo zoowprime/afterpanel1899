@@ -3,6 +3,7 @@ import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
 import StillThere from '@/components/StillThere';
 import { loadPlayer } from '@/lib/player';
+import { comaUntil } from '@/lib/game';
 
 export const metadata = {
   title: 'After Story 1899 · Panel RP',
@@ -34,6 +35,12 @@ export default async function RootLayout({ children }) {
       <body>
         <Background withBar={Boolean(user && character)} />
         {user && character && <TopBar enJeu={enJeu} isStaff={user.is_staff} />}
+        {character && comaUntil(character) && (
+          <div className="coma-banner" role="alert">
+            Ton personnage est <strong>dans le coma</strong> jusqu’à {comaUntil(character).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' })}
+            {character.coma_reason ? ` : ${character.coma_reason}` : ''}.
+          </div>
+        )}
         {children}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}
       </body>

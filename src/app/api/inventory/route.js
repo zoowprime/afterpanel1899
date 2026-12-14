@@ -2,7 +2,7 @@ import { route, ok, fail, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
 import { getItem, ITEMS } from '@/lib/items';
 import {
-  addHistory, addItem, GameError, isEnJeu, money, notify, persistStats, removeItem, rpName,
+  addHistory, addItem, assertNotComa, GameError, isEnJeu, money, notify, persistStats, removeItem, rpName,
 } from '@/lib/game';
 import { sendLog } from '@/lib/discord';
 import { ficheOf } from '@/lib/identity';
@@ -29,6 +29,7 @@ export const POST = route(async ({ user, body }) => {
     const me = chars[user.discord_id];
     if (!me) throw new GameError('Crée d’abord ton personnage.');
     if (!isEnJeu(me)) throw new GameError('Clique d’abord sur « Je suis en jeu ».');
+    if (action !== 'show') assertNotComa(me);
     const other = needsTarget ? chars[target] : null;
     if (needsTarget && !other) throw new GameError('Ce joueur n’a pas de personnage.');
     if (needsTarget && !isEnJeu(other)) throw new GameError(`${rpName(other)} n’est pas en jeu.`);
