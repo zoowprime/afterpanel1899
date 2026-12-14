@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useAction } from './useAction';
 import IdCard from './IdCard';
 import Icon from './Icon';
+import { ITEMS } from '@/lib/items';
 
 export default function Notifications({ items }) {
   const { run, busy, toastEl } = useAction();
@@ -30,7 +31,16 @@ export default function Notifications({ items }) {
               <h2>{opened.title}</h2>
               <button className="btn icon" aria-label="Fermer" onClick={() => setOpen(null)}><Icon name="close" size={18} /></button>
             </div>
-            {opened.payload?.fiche && <IdCard fiche={opened.payload.fiche} />}
+            {opened.payload?.fiche ? (
+              <div className="float-paper"><IdCard fiche={opened.payload.fiche} /></div>
+            ) : ITEMS[opened.payload?.item] ? (
+              <div className="float-stage" aria-hidden="true">
+                <div className="float-glow" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={ITEMS[opened.payload.item].image} alt="" className="float-img" />
+                <div className="float-shadow" />
+              </div>
+            ) : null}
           </div>
         </div>
       )}

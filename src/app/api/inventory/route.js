@@ -76,7 +76,7 @@ export const POST = route(async ({ user, body }) => {
         if (!rows[0]) throw new GameError('Tu n’as pas cet objet.');
         await notify(client, other.discord_id, 'show', `${me_} te montre : ${item.name}`, null, {
           item: key,
-          fiche: ficheOf(me),
+          fiche: key === 'certificat' ? ficheOf(me) : null,
         });
         await addHistory(client, me.id, user.discord_id, 'Objet montré', `${item.name} à ${rpName(other)}`);
         return { log: { emoji: '👁️', title: 'Objet montré', fields: [

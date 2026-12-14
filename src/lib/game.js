@@ -133,7 +133,6 @@ export async function removeItem(client, characterId, key, qty) {
 /** Objets de départ donnés à la création du personnage. */
 export const STARTER_KIT = [
   ['certificat', 1],
-  ['pain', 2],
-  ['gourde', 1],
+  ['conserve', 1],
 ];
 export const STARTER_CASH_CENTS = 1250; // 12,50 $
