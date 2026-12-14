@@ -1,0 +1,21 @@
+{
+  "name": "afterpanel-1899",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Panel RP du serveur Red Dead After Story 1899",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start -p ${PORT:-3000}"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "iron-session": "^8.0.4",
+    "next": "^16.5.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

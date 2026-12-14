@@ -1,0 +1,34 @@
+import './globals.css';
+import Background from '@/components/Background';
+import TopBar from '@/components/TopBar';
+import StillThere from '@/components/StillThere';
+import { loadPlayer } from '@/lib/player';
+
+export const metadata = {
+  title: 'After Story 1899 · Panel RP',
+  description: 'Le panel RP du serveur After Story 1899.',
+};
+
+export const dynamic = 'force-dynamic';
+
+export default async function RootLayout({ children }) {
+  const { user, character, enJeu } = await loadPlayer('none');
+  return (
+    <html lang="fr">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Oswald:wght@400;600;700&family=Rye&display=swap"
+        />
+      </head>
+      <body>
+        <Background />
+        {user && character && <TopBar enJeu={enJeu} isStaff={user.is_staff} />}
+        {children}
+        {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}
+      </body>
+    </html>
+  );
+}

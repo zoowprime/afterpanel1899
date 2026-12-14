@@ -1,0 +1,46 @@
+# AfterPanel 1899
+
+Le panel RP du serveur **After Story 1899** (Red Dead RP sur PlayStation).
+Il remplace les commandes RP : sacoche (inventaire), papiers, pointage « Je suis en jeu », outils staff…
+Il est relié au serveur Discord et au bot **AfterBot 1899** (mêmes rôles, même salon de logs).
+
+## Ce que fait la version 1
+
+- **Connexion avec Discord** : seuls les membres du serveur peuvent entrer. Si `ROLE_WHITELIST_ID` est rempli, il faut être whitelist (le staff passe toujours).
+- **Création du personnage** (certificat d'identité) à la première connexion, avec un petit kit de départ (12,50 $, pain, gourde).
+- **Accueil** : fiche du personnage, pointage « Je suis en jeu ». Toutes les 40 min, une fenêtre demande « Toujours en selle ? » ; sans réponse, le joueur sort du jeu 5 min plus tard.
+- **Sacoche** : 20 cases, 60 kg. Utiliser, donner, montrer à un joueur, jeter, équiper. Argent liquide (donner / jeter).
+  Faim et soif baissent seulement pendant qu'on est en jeu ; sous 15 %, le personnage est « affaibli ».
+- **Nouveautés** sur l'accueil : ce qu'on t'a donné ou montré (le certificat s'affiche comme un vrai papier).
+- **Staff** (rôles de `STAFF_ROLE_IDS`) : liste des joueurs, fiche (identité, sacoche, argent, historique), donner / retirer des objets, vider la sacoche, modifier l'argent, remettre faim et soif à 100 %, réinitialiser un personnage. Historique global.
+- **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (rouge foncé, « 🖥️ Depuis : Panel RP »).
+- **Métiers, Actions, Télégraphe** : pages prêtes, contenu à venir.
+
+## Lancer en local
+
+1. Installe [Node.js](https://nodejs.org) 20 ou plus et une base PostgreSQL.
+2. Copie `.env.example` en `.env` et remplis-le (voir les commentaires dedans).
+3. Dans le portail Discord, application du bot > **OAuth2** > **Redirects**, ajoute `http://localhost:3000/api/auth/callback`.
+4. Dans ce dossier :
+   ```
+   npm install
+   npm run build
+   npm start
+   ```
+5. Ouvre http://localhost:3000
+
+Les tables de la base se créent toutes seules au premier lancement.
+
+## Mettre en ligne sur Render
+
+- **Web Service** relié à ce repo. Build : `npm install && npm run build`. Start : `npm start`.
+- Ajoute les variables du `.env.example` dans l'onglet **Environment** (avec `PANEL_URL` = l'adresse Render).
+- Ajoute `<PANEL_URL>/api/auth/callback` dans les redirections OAuth2 du portail Discord.
+- `DATABASE_URL` : l'adresse de la base PostgreSQL (la même que le bot utilisera plus tard).
+
+## Personnaliser
+
+- **Objets** : `src/lib/items.js` (nom, poids, effets, donner / jeter / montrer, équipement).
+- **Images de fond** qui défilent : mets tes images dans `public/backgrounds/` et liste-les dans `src/lib/backgrounds.js`.
+- **Musique** : mets un fichier dans `public/music/` et indique son chemin dans `MUSIC` (`src/lib/backgrounds.js`).
+- **Couleurs** : en haut de `src/app/globals.css`.
