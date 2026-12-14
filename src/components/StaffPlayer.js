@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useAction } from './useAction';
+import IdCard from './IdCard';
 
 const TABS = [['identite', 'Identité'], ['sacoche', 'Sacoche'], ['argent', 'Argent'], ['historique', 'Historique']];
 const kg = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -52,6 +53,7 @@ export default function StaffPlayer({ fiche, catalog }) {
               Réinitialiser
             </button>
           </div>
+          <IdCard fiche={fiche.fiche} />
           <dl className="kv" style={{ margin: 0 }}>
             {fiche.identity.map(([k, v]) => (<div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{v}</dd></div>))}
           </dl>

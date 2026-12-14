@@ -1,9 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { useAction } from './useAction';
-import Paper from './Paper';
+import IdCard from './IdCard';
 import Icon from './Icon';
-import { ITEMS } from '@/lib/items';
 
 export default function Notifications({ items }) {
   const { run, busy, toastEl } = useAction();
@@ -26,12 +25,12 @@ export default function Notifications({ items }) {
       ))}
       {opened && (
         <div className="modal-back" role="dialog" aria-modal="true" aria-label={opened.title} onClick={() => setOpen(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal" style={{ width: 'min(860px, 100%)' }} onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <h2>{opened.title}</h2>
               <button className="btn icon" aria-label="Fermer" onClick={() => setOpen(null)}><Icon name="close" size={18} /></button>
             </div>
-            {opened.payload?.fiche && <Paper fiche={opened.payload.fiche} title={ITEMS[opened.payload.item]?.name} />}
+            {opened.payload?.fiche && <IdCard fiche={opened.payload.fiche} />}
           </div>
         </div>
       )}

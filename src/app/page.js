@@ -64,7 +64,7 @@ export default async function Home({ searchParams }) {
           <span className="chip">Banque : {money(c.bank_cents)}</span>
         </div>
         <p className="muted" style={{ margin: 0, fontStyle: 'italic', fontSize: 19 }}>
-          {c.prenom} {c.nom} · {c.age} ans · {c.nationalite} · né{c.sexe === 'Femme' ? 'e' : ''} à {c.lieu_naissance}
+          {c.prenom} {c.nom} · {c.age} ans · {c.profession || 'Sans profession'} · né{c.sexe === 'Femme' ? 'e' : ''} à {c.lieu_naissance}
         </p>
       </section>
 

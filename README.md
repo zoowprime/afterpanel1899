@@ -7,7 +7,7 @@ Il est relié au serveur Discord et au bot **AfterBot 1899** (mêmes rôles, mê
 ## Ce que fait la version 1
 
 - **Connexion avec Discord** : seuls les membres du serveur peuvent entrer. Si `ROLE_WHITELIST_ID` est rempli, il faut être whitelist (le staff passe toujours).
-- **Création du personnage** (certificat d'identité) à la première connexion, avec un petit kit de départ (12,50 $, pain, gourde).
+- **Création du personnage** à la première connexion : le certificat d'identité du serveur se remplit en direct (nom, prénom, date de naissance, lieu, profession, taille, yeux, cheveux, signature). Photo facultative, depuis la galerie ou prise directement (appareil photo du téléphone ou webcam du PC). Petit kit de départ (12,50 $, pain, gourde).
 - **Accueil** : fiche du personnage, pointage « Je suis en jeu ». Toutes les 40 min, une fenêtre demande « Toujours en selle ? » ; sans réponse, le joueur sort du jeu 5 min plus tard.
 - **Sacoche** : 20 cases, 60 kg. Utiliser, donner, montrer à un joueur, jeter, équiper. Argent liquide (donner / jeter).
   Faim et soif baissent seulement pendant qu'on est en jeu ; sous 15 %, le personnage est « affaibli ».
@@ -41,6 +41,7 @@ Les tables de la base se créent toutes seules au premier lancement.
 ## Personnaliser
 
 - **Objets** : `src/lib/items.js` (nom, poids, effets, donner / jeter / montrer, équipement).
-- **Images de fond** qui défilent : mets tes images dans `public/backgrounds/` et liste-les dans `src/lib/backgrounds.js`.
+- **Images de fond** qui défilent (14 fournies) : mets tes images dans `public/backgrounds/` et liste-les dans `src/lib/backgrounds.js`. `BACKGROUND_OPACITY` règle leur visibilité.
+- **Certificat d'identité** : `public/papiers/certificat.jpg` ; la position des champs est dans `src/components/IdCard.js`.
 - **Musique** : mets un fichier dans `public/music/` et indique son chemin dans `MUSIC` (`src/lib/backgrounds.js`).
 - **Couleurs** : en haut de `src/app/globals.css`.

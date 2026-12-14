@@ -63,4 +63,14 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at      TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (discord_id, read_at);
+
+-- v2 : certificat d'identité complet + photo du personnage.
+ALTER TABLE characters ALTER COLUMN nationalite DROP NOT NULL;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS date_naissance DATE;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS profession TEXT;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS taille TEXT;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS yeux TEXT;
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS cheveux TEXT;
+-- Photo en JPEG (data URL), réduite dans le navigateur avant l'envoi.
+ALTER TABLE characters ADD COLUMN IF NOT EXISTS photo TEXT;
 `;

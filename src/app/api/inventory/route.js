@@ -5,6 +5,7 @@ import {
   addHistory, addItem, GameError, isEnJeu, money, notify, persistStats, removeItem, rpName,
 } from '@/lib/game';
 import { sendLog } from '@/lib/discord';
+import { ficheOf } from '@/lib/identity';
 
 /** Verrouille plusieurs personnages dans un ordre fixe (évite les blocages). */
 async function lockMany(client, ids) {
@@ -77,7 +78,7 @@ export const POST = route(async ({ user, body }) => {
         if (!rows[0]) throw new GameError('Tu n’as pas cet objet.');
         await notify(client, other.discord_id, 'show', `${me_} te montre : ${item.name}`, null, {
           item: key,
-          fiche: { prenom: me.prenom, nom: me.nom, sexe: me.sexe, age: me.age, nationalite: me.nationalite, lieu_naissance: me.lieu_naissance },
+          fiche: ficheOf(me),
         });
         await addHistory(client, me.id, user.discord_id, 'Objet montré', `${item.name} à ${rpName(other)}`);
         return { log: { emoji: '👁️', title: 'Objet montré', fields: [

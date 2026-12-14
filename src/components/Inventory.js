@@ -4,12 +4,13 @@ import { ITEMS } from '@/lib/items';
 import { useAction } from './useAction';
 import Icon from './Icon';
 import PlayerPicker from './PlayerPicker';
+import IdCard from './IdCard';
 
 const CASH = '__cash';
 const fmtKg = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtMoney = (c) => `${(c / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 
-export default function Inventory({ items, weight, maxWeight, slots, maxSlots, cashCents, equipSlots }) {
+export default function Inventory({ items, weight, maxWeight, slots, maxSlots, cashCents, equipSlots, fiche }) {
   const { run, busy, toastEl } = useAction();
   const [selected, setSelected] = useState(items[0]?.key ?? (cashCents > 0 ? CASH : null));
   const [modal, setModal] = useState(null); // { type: 'give'|'drop'|'show'|'give_money'|'drop_money' }
@@ -76,6 +77,7 @@ export default function Inventory({ items, weight, maxWeight, slots, maxSlots, c
                 {def.use?.faim ? <span className="chip">+{def.use.faim} % de faim</span> : null}
                 {def.use?.soif ? <span className="chip">+{def.use.soif} % de soif</span> : null}
               </div>
+              {sel.key === 'certificat' && <IdCard fiche={fiche} />}
               <p className="muted" style={{ margin: 0 }}>{def.description}</p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {def.use && <button className="btn primary" disabled={busy} onClick={() => act('use')}>Utiliser</button>}

@@ -3,6 +3,7 @@ import { loadInventory } from '@/lib/game';
 import { EQUIP_SLOTS } from '@/lib/items';
 import Inventory from '@/components/Inventory';
 import Locked from '@/components/Locked';
+import { ficheOf } from '@/lib/identity';
 
 export default async function Sacoche() {
   const { character: c, enJeu, stats, affaibli } = await loadPlayer();
@@ -24,7 +25,7 @@ export default async function Sacoche() {
       <Inventory
         items={inv.items.map(({ key, quantity, equipped }) => ({ key, quantity, equipped }))}
         weight={inv.weight} maxWeight={inv.maxWeight} slots={inv.slots} maxSlots={inv.maxSlots}
-        cashCents={c.cash_cents} equipSlots={EQUIP_SLOTS}
+        cashCents={c.cash_cents} equipSlots={EQUIP_SLOTS} fiche={ficheOf(c)}
       />
     </main>
   );

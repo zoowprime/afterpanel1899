@@ -6,6 +6,7 @@ import { isEnJeu, liveStats, loadInventory, money } from '@/lib/game';
 import { ITEMS } from '@/lib/items';
 import StaffPlayer from '@/components/StaffPlayer';
 import StaffList from '@/components/StaffList';
+import { ficheOf, splitDate } from '@/lib/identity';
 
 export default async function Staff({ searchParams }) {
   await loadPlayer('staff');
@@ -33,12 +34,13 @@ export default async function Staff({ searchParams }) {
         [c.id],
       );
       fiche = {
-        id, username: u.username, globalName: u.global_name, avatar: avatarUrl(u), isStaff: u.is_staff,
+        id, fiche: ficheOf(c), username: u.username, globalName: u.global_name, avatar: avatarUrl(u), isStaff: u.is_staff,
         identity: [
           ['Nom', `${c.prenom} ${c.nom}`],
           ['Sexe · âge', `${c.sexe} · ${c.age} ans`],
-          ['Nationalité', c.nationalite],
-          ['Né(e) à', c.lieu_naissance],
+          ['Naissance', c.date_naissance ? (({ jour, mois, annee }) => `${jour}/${mois}/${annee}`)(splitDate(c.date_naissance)) + ` à ${c.lieu_naissance}` : c.lieu_naissance],
+          ['Profession', c.profession || '—'],
+          ['Signalement', [c.taille, c.yeux && `yeux ${c.yeux}`, c.cheveux && `cheveux ${c.cheveux}`].filter(Boolean).join(' · ') || '—'],
           ['Créé le', formatDate(c.created_at)],
           ['En jeu', isEnJeu(c) ? `Oui, depuis ${formatDate(c.en_jeu_since)}` : 'Non'],
           ['Faim · soif', `${Math.round(stats.faim)} % · ${Math.round(stats.soif)} %`],

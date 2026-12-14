@@ -2,6 +2,9 @@ import pg from 'pg';
 import { env } from './env';
 import { SCHEMA } from '@/db/schema';
 
+// Les dates (DATE) restent du texte "AAAA-MM-JJ", sans décalage de fuseau horaire.
+pg.types.setTypeParser(1082, (v) => v);
+
 // Une seule connexion partagée, même quand Next recharge les fichiers en dev.
 const g = globalThis;
 
