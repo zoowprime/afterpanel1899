@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS users (
   global_name   TEXT,
   avatar        TEXT,
   is_staff      INTEGER NOT NULL DEFAULT 0,
+  is_moderator  INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   last_login_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
@@ -68,4 +69,20 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at      TEXT
 );
 CREATE INDEX IF NOT EXISTS notifications_user_idx ON notifications (discord_id, read_at);
+
+-- Entreprises créées par le staff (modérateur et plus). Le type vient de src/lib/companies.js.
+CREATE TABLE IF NOT EXISTS companies (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  type_key    TEXT NOT NULL,
+  name        TEXT NOT NULL,
+  owner_id    TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  created_by  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS companies_type_idx ON companies (type_key);
 `;
+
+// Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).
+export const MIGRATIONS = [
+  'ALTER TABLE users ADD COLUMN is_moderator INTEGER NOT NULL DEFAULT 0',
+];

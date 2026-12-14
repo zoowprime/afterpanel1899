@@ -28,6 +28,13 @@ export const env = {
     const e = process.env;
     return [e.ROLE_OWNER_ID, e.ROLE_RESPONSABLE_STAFF_ID, e.ROLE_MODERATEUR_ID, e.ROLE_RECRUTEUR_ID].filter(Boolean);
   },
+  // Rôles « modérateur et plus » (création d'entreprises) : MODERATOR_ROLE_IDS si rempli, sinon owner, responsable staff, modérateur.
+  get moderatorRoleIds() {
+    const own = list(process.env.MODERATOR_ROLE_IDS);
+    if (own.length) return own;
+    const e = process.env;
+    return [e.ROLE_OWNER_ID, e.ROLE_RESPONSABLE_STAFF_ID, e.ROLE_MODERATEUR_ID].filter(Boolean);
+  },
   get whitelistRoleId() { return process.env.ROLE_WHITELIST_ID || null; },
   get logChannelId() { return process.env.LOG_CHANNEL_ID || null; },
   get embedColor() { return parseInt((process.env.EMBED_COLOR || '#8B0000').replace('#', ''), 16); },

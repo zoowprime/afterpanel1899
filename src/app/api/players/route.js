@@ -4,7 +4,9 @@ import { avatarUrl } from '@/lib/discord';
 
 // Recherche d'un joueur par nom RP, pseudo Discord ou ID (pour donner / montrer / fiche staff).
 export const GET = route(async ({ req, user }) => {
-  const q = (new URL(req.url).searchParams.get('q') || '').trim().slice(0, 60);
+  const params = new URL(req.url).searchParams;
+  const q = (params.get('q') || '').trim().slice(0, 60);
+  const exclude = params.get('moi') === '1' ? '' : user.discord_id; // ?moi=1 : on peut se choisir soi-même
   const like = `%${q.replace(/[%_!]/g, (m) => `!${m}`)}%`;
   const { rows } = await query(
     `SELECT u.discord_id, u.username, u.global_name, u.avatar, c.prenom, c.nom
@@ -13,7 +15,7 @@ export const GET = route(async ({ req, user }) => {
         AND ($2 = '' OR (c.prenom || ' ' || c.nom) LIKE $3 ESCAPE '!' OR u.username LIKE $3 ESCAPE '!'
              OR COALESCE(u.global_name, '') LIKE $3 ESCAPE '!' OR u.discord_id = $2)
       ORDER BY c.prenom, c.nom LIMIT 20`,
-    [user.discord_id, q, like],
+    [exclude, q, like],
   );
   return ok({
     players: rows.map((r) => ({

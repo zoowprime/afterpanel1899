@@ -27,7 +27,7 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- Fond ---------- */
 .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--bg); }
-.bg-img { position: absolute; inset: -2%; background-size: cover; background-position: center; opacity: 0; transition: opacity 3s ease; filter: sepia(.45) saturate(.6) brightness(.75) blur(1px); }
+.bg-img { position: absolute; top: 70px; left: 0; right: 0; bottom: 0; background-size: cover; background-position: center top; opacity: 0; transition: opacity 3s ease; filter: sepia(.45) saturate(.6) brightness(.75) blur(1px); }
 .bg-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 35%, rgba(13,11,9,.15) 0%, rgba(13,11,9,.7) 65%, #0d0b09 100%); }
 .bg-grain { position: absolute; inset: 0; opacity: .9;
   background-image: radial-gradient(rgba(255,240,210,.035) 1px, transparent 1px), radial-gradient(rgba(0,0,0,.35) 1px, transparent 1px);
@@ -247,3 +247,70 @@ table.items th { font-family: var(--font-title); font-weight: 400; text-transfor
   .equip-label { letter-spacing: 1px; font-size: 11px; }
   .slot .qty { font-size: 11px; top: 3px; right: 4px; }
 }
+
+.bg.no-bar .bg-img { top: 0; bottom: 0; }
+
+/* ---------- Entreprises (staff) ---------- */
+.company-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.company-type { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 16px; min-height: 76px; text-align: left; cursor: pointer;
+  background: rgba(0,0,0,.45); border: 1px solid var(--line-soft); }
+.company-type:hover:not(:disabled) { border-color: var(--red-bright); }
+.company-type.selected { border-color: var(--red-bright); background: rgba(139,26,26,.25); }
+.company-type:disabled { opacity: .4; cursor: not-allowed; filter: grayscale(1); }
+.company-label { font-family: var(--font-title); font-size: 17px; text-transform: uppercase; letter-spacing: 1px; line-height: 1.15; }
+.company-count { font-family: var(--font-title); font-size: 13px; letter-spacing: 1.5px; color: var(--muted); text-transform: uppercase; }
+.company-count.full { color: var(--red-text); }
+.company-form { border-top: 1px solid var(--line); padding-top: 16px; }
+.company-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+
+/* ---------- Téléphone (Android / iOS) : rien ici ne touche la version PC ---------- */
+@media (max-width: 760px) {
+  body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); font-size: 17px; }
+  .topbar { flex-wrap: nowrap; gap: 10px; padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  .logo { font-size: 18px; gap: 8px; min-width: 0; white-space: nowrap; }
+  .logo svg { width: 24px; height: 24px; }
+  .top-actions .btn { min-height: 38px; padding: 0 12px; font-size: 12px; letter-spacing: 1px; }
+  .top-actions .btn.icon { width: 38px; padding: 0; }
+
+  /* Menu en barre d'onglets en bas de l'écran, comme une appli. */
+  .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0;
+    padding: 4px 2px calc(4px + env(safe-area-inset-bottom)); background: rgba(8,7,6,.97); border-top: 2px solid var(--red);
+    font-size: 10px; letter-spacing: .5px; }
+  .nav a { flex-direction: column; justify-content: center; gap: 4px; padding: 7px 2px; min-height: 54px; text-align: center; line-height: 1.1; clip-path: none; }
+  .nav a svg { width: 22px; height: 22px; }
+  .nav a.active { clip-path: none; background: rgba(139,26,26,.55); }
+
+  .bg-img { top: 58px; bottom: 60px; background-position: center top; }
+
+  .page { padding: 22px 14px 32px; gap: 18px; }
+  .page-title h1 { font-size: 32px; }
+  .page-sub { font-size: 17px; }
+  .card { padding: 18px 16px; }
+  .tile { padding: 16px; }
+  .grid-tiles { grid-template-columns: 1fr; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .tab { flex: none; }
+  .kv { grid-template-columns: 1fr; gap: 2px; }
+  .kv dd { margin-bottom: 8px; }
+  .btn { min-height: 44px; }
+
+  /* Fenêtres en panneau qui monte du bas. */
+  .modal-back { align-items: flex-end; padding: 0; }
+  .modal { width: 100% !important; max-height: 92vh; padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); border-left: 0; border-right: 0; border-bottom: 0; }
+  .item-actions .btn { flex: 1 1 140px; }
+  .float-stage { height: 180px; }
+  .float-img { width: 136px; height: 136px; }
+  .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+
+  .stat-card { min-height: 78px; padding: 12px 14px; }
+  .stat-value { font-size: 22px; }
+  .sacoche { padding: 14px 12px; }
+  .sacoche-name { font-size: 22px; }
+  .slots { gap: 6px; }
+  .equip-body { min-height: 300px; }
+  .need { width: 58px; height: 58px; }
+  .need-in { width: 46px; height: 46px; }
+  .company-types { grid-template-columns: 1fr 1fr; }
+  .company-label { font-size: 14px; }
+}
+@media (max-width: 380px) { .company-types { grid-template-columns: 1fr; } .logo { font-size: 16px; } }

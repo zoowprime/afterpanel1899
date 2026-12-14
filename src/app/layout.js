@@ -7,6 +7,14 @@ import { loadPlayer } from '@/lib/player';
 export const metadata = {
   title: 'After Story 1899 · Panel RP',
   description: 'Le panel RP du serveur After Story 1899.',
+  appleWebApp: { capable: true, title: 'After Story 1899', statusBarStyle: 'black-translucent' },
+};
+
+export const viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#0d0b09',
 };
 
 export const dynamic = 'force-dynamic';
@@ -24,7 +32,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
-        <Background />
+        <Background withBar={Boolean(user && character)} />
         {user && character && <TopBar enJeu={enJeu} isStaff={user.is_staff} />}
         {children}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import { SCHEMA } from '@/db/schema';
+import { SCHEMA, MIGRATIONS } from '@/db/schema';
 
 // Base SQLite : un seul fichier dans DATA_DIR (le disque Render, monté sur /var/data).
 // Le bot et le panel tournent dans le même service et partagent ce dossier.
@@ -14,6 +14,9 @@ function open() {
     const db = new DatabaseSync(path.join(dir, 'afterstory.db'));
     db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;');
     db.exec(SCHEMA);
+    for (const m of MIGRATIONS) {
+      try { db.exec(m); } catch (err) { if (!/duplicate column/i.test(err.message)) throw err; }
+    }
     g.__afterDb = db;
   }
   return g.__afterDb;

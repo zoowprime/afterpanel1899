@@ -3,20 +3,20 @@ import { useEffect, useState } from 'react';
 import Icon from './Icon';
 
 /** Recherche d'un joueur (nom RP, pseudo ou @ Discord). */
-export default function PlayerPicker({ value, onChange }) {
+export default function PlayerPicker({ value, onChange, includeSelf = false }) {
   const [q, setQ] = useState('');
   const [players, setPlayers] = useState([]);
 
   useEffect(() => {
     const ctrl = new AbortController();
     const t = setTimeout(() => {
-      fetch(`/api/players?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
+      fetch(`/api/players?q=${encodeURIComponent(q)}${includeSelf ? '&moi=1' : ''}`, { signal: ctrl.signal })
         .then((r) => r.json())
         .then((d) => d.ok && setPlayers(d.players))
         .catch(() => {});
     }, 200);
     return () => { clearTimeout(t); ctrl.abort(); };
-  }, [q]);
+  }, [q, includeSelf]);
 
   return (
     <div className="stack" style={{ gap: 8 }}>

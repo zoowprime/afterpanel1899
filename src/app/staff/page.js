@@ -6,10 +6,12 @@ import { isEnJeu, liveStats, loadInventory, money } from '@/lib/game';
 import { ITEMS } from '@/lib/items';
 import StaffPlayer from '@/components/StaffPlayer';
 import StaffList from '@/components/StaffList';
+import StaffCompanies from '@/components/StaffCompanies';
+import { COMPANY_TYPES, companyType } from '@/lib/companies';
 import { ficheOf, splitDate } from '@/lib/identity';
 
 export default async function Staff({ searchParams }) {
-  await loadPlayer('staff');
+  const { user: me } = await loadPlayer('staff');
   const { id, vue } = await searchParams;
 
   const { rows: players } = await query(
@@ -26,6 +28,7 @@ export default async function Staff({ searchParams }) {
     const { rows: [c] } = await query('SELECT * FROM characters WHERE discord_id = $1', [id]);
     if (u && c) {
       const inv = await loadInventory(c.id);
+      const { rows: owned } = await query('SELECT name, type_key FROM companies WHERE owner_id = $1', [id]);
       const stats = liveStats(c);
       const { rows: hist } = await query(
         `SELECT h.action, h.details, h.created_at, a.username AS actor
@@ -44,6 +47,7 @@ export default async function Staff({ searchParams }) {
           ['Créé le', formatDate(c.created_at)],
           ['En jeu', isEnJeu(c) ? `Oui, depuis ${formatDate(c.en_jeu_since)}` : 'Non'],
           ['Faim · soif', `${Math.round(stats.faim)} % · ${Math.round(stats.soif)} %`],
+          ['Entreprise', owned.length ? owned.map((o) => `${o.name} (${companyType(o.type_key)?.label ?? o.type_key})`).join(', ') : '—'],
           ['Liquide · banque', `${money(c.cash_cents)} · ${money(c.bank_cents)}`],
         ],
         cashCents: c.cash_cents, bankCents: c.bank_cents,
@@ -64,18 +68,40 @@ export default async function Staff({ searchParams }) {
     global = rows;
   }
 
+  let companies = null;
+  if (vue === 'entreprises') {
+    const { rows } = await query(
+      `SELECT co.*, c.prenom, c.nom, u.username, cb.username AS creator
+         FROM companies co LEFT JOIN characters c ON c.discord_id = co.owner_id
+         LEFT JOIN users u ON u.discord_id = co.owner_id LEFT JOIN users cb ON cb.discord_id = co.created_by
+        ORDER BY co.created_at DESC`,
+    );
+    const counts = {};
+    for (const r of rows) counts[r.type_key] = (counts[r.type_key] ?? 0) + 1;
+    companies = {
+      types: COMPANY_TYPES.map((t) => ({ ...t, count: counts[t.key] ?? 0 })),
+      list: rows.map((r) => ({
+        id: r.id, name: r.name, typeLabel: companyType(r.type_key)?.label ?? r.type_key, ownerId: r.owner_id,
+        ownerRp: r.prenom ? `${r.prenom} ${r.nom}` : null, ownerUsername: r.username, createdBy: r.creator, date: formatDate(r.created_at),
+      })),
+    };
+  }
+
   const catalog = Object.entries(ITEMS).map(([key, v]) => ({ key, name: v.name, category: v.category }));
 
   return (
     <main className="page">
       <div className="page-title"><h1>Staff</h1></div>
-      <p className="page-sub">Les outils de l’équipe : fiches des joueurs, sacoche, argent et historique des actions.</p>
+      <p className="page-sub">Les outils de l’équipe : fiches des joueurs, entreprises, sacoche, argent et historique des actions.</p>
       <div className="tabs" role="tablist">
-        <Link href="/staff" role="tab" aria-selected={vue !== 'historique'} className={`tab${vue !== 'historique' ? ' active' : ''}`} style={{ display: 'flex', alignItems: 'center' }}>Joueurs</Link>
+        <Link href="/staff" role="tab" aria-selected={!vue} className={`tab${!vue ? ' active' : ''}`} style={{ display: 'flex', alignItems: 'center' }}>Joueurs</Link>
+        <Link href="/staff?vue=entreprises" role="tab" aria-selected={vue === 'entreprises'} className={`tab${vue === 'entreprises' ? ' active' : ''}`} style={{ display: 'flex', alignItems: 'center' }}>Entreprises</Link>
         <Link href="/staff?vue=historique" role="tab" aria-selected={vue === 'historique'} className={`tab${vue === 'historique' ? ' active' : ''}`} style={{ display: 'flex', alignItems: 'center' }}>Historique</Link>
       </div>
 
-      {global ? (
+      {companies ? (
+        <StaffCompanies types={companies.types} companies={companies.list} canManage={Boolean(me.is_moderator)} />
+      ) : global ? (
         <section className="card">
           <ul className="history">
             {global.length === 0 && <li className="dim">Rien pour l’instant.</li>}

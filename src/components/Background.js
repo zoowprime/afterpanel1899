@@ -4,7 +4,7 @@ import { BACKGROUNDS, BACKGROUND_SECONDS, BACKGROUND_OPACITY } from '@/lib/backg
 
 // Images de fond qui défilent en fondu, comme des écrans de chargement.
 // Seules l'image affichée et la suivante sont chargées.
-export default function Background() {
+export default function Background({ withBar = true }) {
   const [order, setOrder] = useState(BACKGROUNDS);
   const [i, setI] = useState(0);
 
@@ -19,7 +19,7 @@ export default function Background() {
 
   const next = (i + 1) % Math.max(order.length, 1);
   return (
-    <div className="bg" aria-hidden="true">
+    <div className={`bg${withBar ? '' : ' no-bar'}`} aria-hidden="true">
       {order.map((src, n) => (
         <div key={src} className="bg-img"
           style={{

@@ -25,6 +25,7 @@ export async function GET(req) {
 
     const roles = member.roles ?? [];
     const isStaff = roles.some((r) => env.staffRoleIds.includes(r));
+    const isModerator = roles.some((r) => env.moderatorRoleIds.includes(r));
     const wl = env.whitelistRoleId;
     if (wl && !isStaff && !roles.includes(wl)) {
       await session.save();
@@ -32,11 +33,11 @@ export async function GET(req) {
     }
 
     await query(
-      `INSERT INTO users (discord_id, username, global_name, avatar, is_staff, last_login_at)
-       VALUES ($1, $2, $3, $4, $5, NOW())
+      `INSERT INTO users (discord_id, username, global_name, avatar, is_staff, is_moderator, last_login_at)
+       VALUES ($1, $2, $3, $4, $5, $6, NOW())
        ON CONFLICT (discord_id) DO UPDATE SET username = EXCLUDED.username, global_name = EXCLUDED.global_name,
-         avatar = EXCLUDED.avatar, is_staff = EXCLUDED.is_staff, last_login_at = NOW()`,
-      [discordUser.id, discordUser.username, discordUser.global_name ?? null, discordUser.avatar ?? null, isStaff],
+         avatar = EXCLUDED.avatar, is_staff = EXCLUDED.is_staff, is_moderator = EXCLUDED.is_moderator, last_login_at = NOW()`,
+      [discordUser.id, discordUser.username, discordUser.global_name ?? null, discordUser.avatar ?? null, isStaff, isModerator],
     );
 
     session.discordId = discordUser.id;
