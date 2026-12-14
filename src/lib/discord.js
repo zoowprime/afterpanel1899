@@ -63,6 +63,7 @@ export function avatarUrl(user) {
 }
 
 export function formatDate(date = new Date()) {
+  date = new Date(date);
   return new Intl.DateTimeFormat('fr-FR', {
     timeZone: env.timezone,
     dateStyle: 'short',

@@ -6,15 +6,17 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start -p ${PORT:-3000}"
+    "start": "node start.mjs",
+    "start:panel": "next start -p ${PORT:-3000}",
+    "start:bot": "node bot/src/index.js"
   },
   "engines": {
-    "node": ">=20.12"
+    "node": ">=22.13"
   },
   "dependencies": {
+    "discord.js": "^14.28.1",
     "iron-session": "^8.0.4",
     "next": "^16.5.1",
-    "pg": "^8.23.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

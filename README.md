@@ -1,8 +1,11 @@
-# AfterPanel 1899
+# After Story 1899 : bot Discord + panel RP
 
-Le panel RP du serveur **After Story 1899** (Red Dead RP sur PlayStation).
-Il remplace les commandes RP : sacoche (inventaire), papiers, pointage « Je suis en jeu », outils staff…
-Il est relié au serveur Discord et au bot **AfterBot 1899** (mêmes rôles, même salon de logs).
+Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul projet :
+
+- `bot/` : **AfterBot 1899**, le bot Discord (modération, tickets, whitelist, logs).
+- `src/` : le **panel RP** (site web) qui remplace les commandes RP : sacoche, papiers, « Je suis en jeu », outils staff…
+
+`npm start` lance les deux ensemble (`start.mjs`). Les données (base SQLite du panel + tickets du bot) sont dans `DATA_DIR`.
 
 ## Ce que fait la version 1
 
@@ -16,27 +19,21 @@ Il est relié au serveur Discord et au bot **AfterBot 1899** (mêmes rôles, mê
 - **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (rouge foncé, « 🖥️ Depuis : Panel RP »).
 - **Métiers, Actions, Télégraphe** : pages prêtes, contenu à venir.
 
-## Lancer en local
+## Lancer en local (Windows)
 
-1. Installe [Node.js](https://nodejs.org) 20 ou plus et une base PostgreSQL.
-2. Copie `.env.example` en `.env` et remplis-le (voir les commentaires dedans).
+1. Installe [Node.js](https://nodejs.org) 22 ou plus (version LTS).
+2. Copie `.env.example` en `.env` et remplis-le.
 3. Dans le portail Discord, application du bot > **OAuth2** > **Redirects**, ajoute `http://localhost:3000/api/auth/callback`.
-4. Dans ce dossier :
-   ```
-   npm install
-   npm run build
-   npm start
-   ```
-5. Ouvre http://localhost:3000
+4. Double-clique sur **Lancer After Story.bat**, puis ouvre http://localhost:3000
 
-Les tables de la base se créent toutes seules au premier lancement.
+## Mettre en ligne sur Render (un seul service)
 
-## Mettre en ligne sur Render
-
-- **Web Service** relié à ce repo. Build : `npm install && npm run build`. Start : `npm start`.
-- Ajoute les variables du `.env.example` dans l'onglet **Environment** (avec `PANEL_URL` = l'adresse Render).
+- **New > Web Service**, repo `afterpanel1899`, branche `main`, plan payant (Starter) pour qu'il reste allumé.
+- Build : `npm install && npm run build`. Start : `npm start`.
+- **Advanced > Disk** : chemin `/var/data`, 1 GB.
+- **Advanced > Secret File** nommé `.env` : le contenu de `.env.example` rempli, avec `DATA_DIR=/var/data` et `PANEL_URL` = l'adresse Render.
 - Ajoute `<PANEL_URL>/api/auth/callback` dans les redirections OAuth2 du portail Discord.
-- `DATABASE_URL` : l'adresse de la base PostgreSQL (la même que le bot utilisera plus tard).
+- Pas d'autre service pour le bot : il tourne déjà dans celui-ci.
 
 ## Personnaliser
 

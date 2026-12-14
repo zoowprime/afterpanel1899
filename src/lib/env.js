@@ -21,7 +21,13 @@ export const env = {
   get clientSecret() { return req('DISCORD_CLIENT_SECRET'); },
   get botToken() { return req('DISCORD_TOKEN'); },
   get guildId() { return req('DISCORD_GUILD_ID'); },
-  get staffRoleIds() { return list(process.env.STAFF_ROLE_IDS); },
+  // Rôles staff : STAFF_ROLE_IDS si rempli, sinon les 4 rôles staff du bot.
+  get staffRoleIds() {
+    const own = list(process.env.STAFF_ROLE_IDS);
+    if (own.length) return own;
+    const e = process.env;
+    return [e.ROLE_OWNER_ID, e.ROLE_RESPONSABLE_STAFF_ID, e.ROLE_MODERATEUR_ID, e.ROLE_RECRUTEUR_ID].filter(Boolean);
+  },
   get whitelistRoleId() { return process.env.ROLE_WHITELIST_ID || null; },
   get logChannelId() { return process.env.LOG_CHANNEL_ID || null; },
   get embedColor() { return parseInt((process.env.EMBED_COLOR || '#8B0000').replace('#', ''), 16); },

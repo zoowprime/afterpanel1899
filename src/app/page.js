@@ -76,7 +76,7 @@ export default async function Home({ searchParams }) {
         </div>
       )}
 
-      <Notifications items={notifs.map((n) => ({ ...n, created_at: n.created_at.toISOString() }))} />
+      <Notifications items={notifs.map((n) => ({ ...n, payload: n.payload ? JSON.parse(n.payload) : null }))} />
 
       <div className="grid-tiles">
         {tiles.map((t) => {

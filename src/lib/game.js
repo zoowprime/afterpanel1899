@@ -71,7 +71,7 @@ export async function addHistory(db, characterId, actorId, action, details = nul
 export async function notify(db, discordId, kind, title, body = null, payload = null) {
   await db.query(
     'INSERT INTO notifications (discord_id, kind, title, body, payload) VALUES ($1, $2, $3, $4, $5)',
-    [discordId, kind, title, body, payload],
+    [discordId, kind, title, body, payload ? JSON.stringify(payload) : null],
   );
 }
 

@@ -7,12 +7,10 @@ import {
 import { sendLog } from '@/lib/discord';
 import { ficheOf } from '@/lib/identity';
 
-/** Verrouille plusieurs personnages dans un ordre fixe (évite les blocages). */
+/** Les personnages concernés (la transaction est exclusive : personne d'autre n'écrit pendant ce temps). */
 async function lockMany(client, ids) {
-  const { rows } = await client.query(
-    'SELECT * FROM characters WHERE discord_id = ANY($1) ORDER BY id FOR UPDATE',
-    [ids],
-  );
+  const marks = ids.map((_, n) => '$' + (n + 1)).join(', ');
+  const { rows } = await client.query(`SELECT * FROM characters WHERE discord_id IN (${marks})`, ids);
   return Object.fromEntries(rows.map((r) => [r.discord_id, r]));
 }
 
@@ -95,7 +93,9 @@ export const POST = route(async ({ user, body }) => {
           // Un seul objet par emplacement : on range celui qui y était.
           const sameSlot = Object.entries(ITEMS)
             .filter(([k, v]) => v.equip === item.equip && k !== key).map(([k]) => k);
-          await client.query('UPDATE inventory_items SET equipped = FALSE WHERE character_id = $1 AND item_key = ANY($2)', [me.id, sameSlot]);
+          for (const other of sameSlot) {
+            await client.query('UPDATE inventory_items SET equipped = 0 WHERE character_id = $1 AND item_key = $2', [me.id, other]);
+          }
         }
         await client.query('UPDATE inventory_items SET equipped = $3 WHERE character_id = $1 AND item_key = $2', [me.id, key, action === 'equip']);
         return {};
