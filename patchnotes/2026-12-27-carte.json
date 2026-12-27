@@ -1,0 +1,14 @@
+{
+  "emoji": "🗺️",
+  "titre": "La carte des comtés est ouverte",
+  "accroche": "Un vieux papier, une boussole et cinq comtés à parcourir.",
+  "image": "plaines",
+  "nouveautes": [
+    { "nom": "Carte", "texte": "Un nouvel onglet avec une grande carte dessinée pour le serveur : comtés détourés en blanc, villes, recherche, filtres et zoom." },
+    { "nom": "Placer mon entreprise", "texte": "Les patrons et leurs adjoints posent leur entreprise sur la carte. Tout le monde voit si elle est ouverte ou fermée." },
+    { "nom": "Repères et destination", "texte": "Pose tes propres repères et choisis une destination : toi seul les vois." },
+    { "nom": "Envoyer un point", "texte": "En jeu, envoie un endroit à un autre joueur : il est prévenu sur son accueil et le voit sur sa carte." }
+  ],
+  "ameliorations": [],
+  "corrections": []
+}

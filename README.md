@@ -19,6 +19,8 @@ Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul 
 - **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (rouge foncé, « 🖥️ Depuis : Panel RP »).
 - **Métiers, Actions, Télégraphe** : pages prêtes, contenu à venir.
 
+- **Carte** : carte des comtés avec recherche, filtres, repères personnels, destination et envoi d'un point. Les chefs et adjoints y placent leur entreprise ; le staff ajoute des lieux, déplace ou retrace ce qu'il veut, et les modérateurs peuvent changer l'image de fond (gardée dans `DATA_DIR/carte`). Icônes et noms de départ : `src/lib/carte.js`. Fond d'origine : dessin fait pour le serveur, découpé dans `public/carte/`.
+
 ## Lancer en local (Windows)
 
 1. Installe [Node.js](https://nodejs.org) 22 ou plus (version LTS).
