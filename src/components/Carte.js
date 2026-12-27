@@ -322,6 +322,8 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
         <button type="button" className="carte-cmd" disabled={busy || Boolean(mode)} onClick={() => openSend(aim())}><MapIcon name="recu" size={18} /><span>Envoyer un point</span><kbd>G</kbd></button>
       </div>
 
+      {fond?.source && <div className="carte-source">Plan : {fond.source}</div>}
+
       {/* Bas de carte : placer, ou suite du placement en cours */}
       <div className="carte-bas">
         {!mode && (

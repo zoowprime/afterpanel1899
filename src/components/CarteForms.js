@@ -124,6 +124,7 @@ async function prepare(file) {
 export function CarteFond({ custom, notify, onClose }) {
   const router = useRouter();
   const [file, setFile] = useState(null);
+  const [source, setSource] = useState('');
   const [busy, setBusy] = useState(false);
   const send = async (request) => {
     setBusy(true);
@@ -139,12 +140,16 @@ export function CarteFond({ custom, notify, onClose }) {
   };
   const upload = () => file && send(async () => {
     const { blob, width, height } = await prepare(file);
-    return fetch(`/api/carte/fond?w=${width}&h=${height}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
+    return fetch(`/api/carte/fond?w=${width}&h=${height}&source=${encodeURIComponent(source)}`, { method: 'POST', headers: { 'Content-Type': blob.type }, body: blob });
   });
   return (
     <Fenetre title="Image de fond" onClose={onClose} onSubmit={upload}>
       <p className="muted" style={{ margin: 0 }}>JPG, PNG ou WebP, {MAX_FOND_MB} Mo maximum. Plus l’image est grande (jusqu’à {MAX_FOND_SIDE} pixels), plus le zoom reste net.</p>
       <input type="file" className="input" aria-label="Choisir une image" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+      <div className="field">
+        <label htmlFor="fond-source">Source (affichée en bas de la carte)</label>
+        <input id="fond-source" className="input" maxLength={120} placeholder="Auteur, site, licence" value={source} onChange={(e) => setSource(e.target.value)} />
+      </div>
       <p className="muted" style={{ margin: 0 }}>Les icônes, les noms et les contours restent en place : ajuste-les ensuite avec « Régler la carte ».</p>
       <button type="submit" className="btn primary" disabled={!file || busy}>{busy ? 'Envoi en cours…' : 'Mettre cette image'}</button>
       {custom && <button type="button" className="btn" disabled={busy} onClick={() => send(() => fetch('/api/carte/fond', { method: 'DELETE' }))}>Remettre la carte d’origine</button>}

@@ -1,0 +1,11 @@
+{
+  "emoji": "🖋️",
+  "titre": "La carte cite ses sources",
+  "accroche": "Chaque carte a son auteur, autant l'écrire en bas du papier.",
+  "image": "plaines",
+  "nouveautes": [],
+  "ameliorations": [
+    { "nom": "Carte", "texte": "Quand le staff change l'image de fond, sa source peut maintenant s'afficher en bas de la carte." }
+  ],
+  "corrections": []
+}
