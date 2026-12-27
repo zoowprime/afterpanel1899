@@ -20,7 +20,7 @@ Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul 
 - **Banque** : chaque entreprise de type « banque » tient des comptes (dépôts, retraits, virements), des chèques, des prêts, des hypothèques et des coffres privés. Ses espèces sont limitées à la réserve du coffre central, réglable dans Staff > Entreprises. Les règles sont dans `src/lib/bank.js`.
 - **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (« Journal After Story », « 🖥️ Depuis : Panel After Story »).
 - **Patch notes** : un fichier dans `patchnotes/` par changement ; le bot le publie sur Discord à la mise en ligne (voir `patchnotes/LISEZMOI.md`).
-- **Arrivées et départs** : bannière avec l'avatar du joueur, dans le salon `WELCOME_CHANNEL_ID` (rien si vide).
+- **Arrivées et départs** : bannière avec l'avatar du joueur (salon modifiable avec `WELCOME_CHANNEL_ID`).
 
 ## Lancer en local (Windows)
 
