@@ -12,13 +12,13 @@ export default function Notifications({ items }) {
   const opened = items.find((n) => n.id === open);
 
   return (
-    <section className="card stack" aria-label="Nouveautés">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+    <section id="nouveautes" className="card stack" aria-label="Nouveautés">
+      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <div className="h2" style={{ marginRight: 'auto' }}>Nouveautés</div>
         <button className="btn" disabled={busy} onClick={() => run('/api/notifications', { id: 'all' })}>Tout marquer comme lu</button>
       </div>
       {items.map((n) => (
-        <div key={n.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: '1px solid #2a241e' }}>
+        <div key={n.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, padding: '10px 0', borderTop: '1px solid var(--line)' }}>
           <span style={{ marginRight: 'auto' }}>{n.title}</span>
           {n.kind === 'show' && <button className="btn" onClick={() => setOpen(n.id)}>Regarder</button>}
           <button className="btn" disabled={busy} onClick={() => run('/api/notifications', { id: n.id })}>Lu</button>

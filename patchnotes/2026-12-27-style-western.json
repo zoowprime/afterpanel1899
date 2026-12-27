@@ -1,0 +1,15 @@
+{
+  "emoji": "🎨",
+  "titre": "Le panel passe au Far West",
+  "accroche": "Encre noire, rouge sang et craie blanche : tout le panel change de visage.",
+  "image": "cavaliers",
+  "nouveautes": [
+    { "nom": "Nouveau style", "texte": "Chaque page a été redessinée : titres gravés, coups de brosse, papier vieilli pour les télégrammes, sur ordinateur et sur téléphone." },
+    { "nom": "Accueil", "texte": "Ton nom au centre, le bouton « Je suis en jeu » juste dessous et une grande illustration pour chaque rubrique." },
+    { "nom": "Je suis en jeu", "texte": "Quand tu pointes, les cadenas s'ouvrent un par un et les rubriques reprennent leurs couleurs." }
+  ],
+  "ameliorations": [
+    { "nom": "Déconnexion", "texte": "Une fenêtre te demande confirmation, pour éviter les clics par erreur." }
+  ],
+  "corrections": []
+}
