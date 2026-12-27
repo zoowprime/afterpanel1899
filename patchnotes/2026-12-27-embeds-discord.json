@@ -1,0 +1,14 @@
+{
+  "emoji": "🤠",
+  "titre": "Le Discord prend la couleur de l'Ouest",
+  "accroche": "Bannières illustrées, messages plus clairs et journal des mises à jour : AfterBot fait peau neuve.",
+  "image": "rails",
+  "nouveautes": [
+    { "nom": "Patch notes", "texte": "chaque ajout ou changement du panel est annoncé ici, automatiquement." },
+    { "nom": "Bannières illustrées", "texte": "tickets, whitelists et patch notes ont chacun leur affiche western." }
+  ],
+  "ameliorations": [
+    { "nom": "Centre d'assistance", "texte": "un bouton par motif, rangés par thème. Clique, remplis la petite fenêtre, ton salon privé s'ouvre." },
+    { "nom": "Messages du bot", "texte": "même présentation partout, plus courte et plus facile à lire." }
+  ]
+}

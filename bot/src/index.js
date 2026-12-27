@@ -3,10 +3,12 @@ const path = require('node:path');
 const { Client, Collection, Events, GatewayIntentBits, MessageFlags, Partials, ActivityType } = require('discord.js');
 const config = require('./config');
 const { ensurePanel, handleTicketInteraction } = require('./tickets/tickets');
-const { logEmbed, brandEmbed } = require('./utils/embeds');
+const { logEmbed, brandEmbed, setBrandIcon } = require('./utils/embeds');
 const { sendLog } = require('./utils/logger');
 const registerLogs = require('./events/logs');
 const registerOral = require('./events/oral');
+const registerWelcome = require('./events/welcome');
+const { publishPatchNotes } = require('./patchnotes/publish');
 
 const client = new Client({
   intents: [
@@ -48,11 +50,13 @@ client.once(Events.ClientReady, async (ready) => {
     console.error('[bot] Serveur introuvable : vérifie DISCORD_GUILD_ID et que le bot est invité.');
     return;
   }
+  setBrandIcon(guild.iconURL({ extension: 'png', size: 128 }) ?? ready.user.displayAvatarURL({ extension: 'png', size: 128 }));
   await guild.commands.set(client.commands.map((c) => c.data.toJSON()));
   console.log(`[bot] ${client.commands.size} commandes enregistrées sur ${guild.name}.`);
 
   await guild.members.fetch().catch(() => {}); // pour les logs de pseudos et d'avatars
-  await ensurePanel(client);
+  await ensurePanel(client).catch((err) => console.error('[tickets] Panel non envoyé :', err.message));
+  await publishPatchNotes(client).catch((err) => console.error('[patchnotes] Publication impossible :', err.message));
 });
 
 client.on(Events.InteractionCreate, async (interaction) => {
@@ -93,6 +97,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 registerLogs(client);
 registerOral(client);
+registerWelcome(client);
 
 process.on('unhandledRejection', (err) => console.error('[bot] Promesse rejetée :', err));
 
