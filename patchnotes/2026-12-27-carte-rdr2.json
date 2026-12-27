@@ -1,0 +1,14 @@
+{
+  "emoji": "🧭",
+  "titre": "La vraie carte de Red Dead 2",
+  "accroche": "Fini les terres inventées : voici le pays tel que tu le parcours à cheval.",
+  "image": "plaines",
+  "nouveautes": [
+    { "nom": "Carte du jeu", "texte": "L'onglet Carte montre la carte de Red Dead Redemption 2, de Tumbleweed à Annesburg. En zoomant, tu vois les routes, les rails et chaque bâtiment." },
+    { "nom": "Vrais comtés", "texte": "Ambarino, New Hanover, Lemoyne, West Elizabeth et New Austin suivent leurs frontières du jeu." }
+  ],
+  "ameliorations": [
+    { "nom": "Entreprises, lieux et repères", "texte": "Ils ont suivi leur ville sur la nouvelle carte. Vérifie les tiens et déplace-les au bon bâtiment." }
+  ],
+  "corrections": []
+}

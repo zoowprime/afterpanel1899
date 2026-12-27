@@ -2,24 +2,23 @@
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, companyIcon, DEFAULT_MAP, describePoint, inOutline, MAP_ICONS } from '@/lib/carte';
+import { CATEGORIES, companyIcon, DEFAULT_MAP, describePoint, inOutline, isPrinted, MAP_ICONS } from '@/lib/carte';
 import { CarteFond, LieuForm, NomForm, PointForm } from './CarteForms';
 import Icon from './Icon';
 import MapIcon from './MapIcon';
 import { useAction } from './useAction';
 
 const API = '/api/carte';
-const WIDTH = 512; // largeur de la carte en unités Leaflet ; la hauteur suit l'image
 
 const iconOf = (p) => (p.kind === 'entreprise' ? companyIcon(p.typeKey) : p.kind === 'lieu' ? p.icon : p.kind);
 const catOf = (p) => MAP_ICONS[iconOf(p)]?.cat ?? null;
 const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 /** Élément HTML d'un marqueur. Les noms passent par textContent : aucun code ne peut s'y glisser. */
-function markerElement(p, isPin) {
+function markerElement(p, isPin, printed) {
   const el = document.createElement('div');
   if (p.kind === 'comte' || p.kind === 'ville') {
-    el.className = `carte-nom ${p.kind}`;
+    el.className = `carte-nom ${p.kind}${printed ? ' imprime' : ''}`;
     if (p.kind === 'ville') el.appendChild(document.createElement('i'));
     const s = document.createElement('span');
     s.textContent = p.name;
@@ -56,11 +55,12 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
   const [tools, setTools] = useState(false);
 
   const size = fond ?? DEFAULT_MAP;
-  const height = (WIDTH * size.height) / size.width;
-  const pos = useCallback((x, y) => [-y * height, x * WIDTH], [height]);
+  const width = size.units ?? 512; // en unités Leaflet ; la hauteur suit l'image
+  const height = (width * size.height) / size.width;
+  const pos = useCallback((x, y) => [-y * height, x * width], [width, height]);
   const fromLatLng = useCallback((ll) => ({
-    x: Math.min(1, Math.max(0, ll.lng / WIDTH)), y: Math.min(1, Math.max(0, -ll.lat / height)),
-  }), [height]);
+    x: Math.min(1, Math.max(0, ll.lng / width)), y: Math.min(1, Math.max(0, -ll.lat / height)),
+  }), [width, height]);
 
   const counties = useMemo(() => places.filter((p) => p.kind === 'comte'), [places]);
   const zone = counties.find((c) => inOutline(c.outline, center.x, center.y)) ?? null;
@@ -86,15 +86,15 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
     let dead = false;
     import('leaflet').then(({ default: L }) => {
       if (dead) return;
-      const bounds = L.latLngBounds([-height, 0], [0, WIDTH]);
+      const bounds = L.latLngBounds([-height, 0], [0, width]);
       map = L.map(box.current, {
         crs: L.CRS.Simple, zoomControl: false, attributionControl: false, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 110,
-        maxZoom: 5, maxBounds: bounds.pad(0.35), maxBoundsViscosity: 0.8,
+        maxZoom: 6, maxBounds: bounds.pad(0.35), maxBoundsViscosity: 0.8,
       });
       if (fond) L.imageOverlay(`${API}/fond?v=${fond.version}`, bounds).addTo(map);
       else {
         // Tuiles de 512 px affichées en 256 : la carte reste nette sur les écrans haute définition.
-        L.tileLayer('/carte/{z}/{x}/{y}.webp', { tileSize: 256, zoomOffset: 1, minNativeZoom: -1, maxNativeZoom: 3, minZoom: -4, maxZoom: 5, bounds, noWrap: true, keepBuffer: 4 }).addTo(map);
+        L.tileLayer('/carte/{z}/{x}/{y}.webp', { tileSize: 256, zoomOffset: 1, minNativeZoom: -1, maxNativeZoom: 5, minZoom: -4, maxZoom: 6, bounds, noWrap: true, keepBuffer: 4 }).addTo(map);
       }
       const limits = () => {
         map.invalidateSize({ animate: false });
@@ -111,11 +111,13 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
         root.style.setProperty('--ville', `${Math.max(12, Math.min(26, 13 + z * 3)).toFixed(1)}px`);
         root.style.setProperty('--comte', `${Math.max(15, Math.min(62, 20 + z * 11)).toFixed(1)}px`);
         root.classList.toggle('loin', z < 1.75);
+        root.classList.toggle('comtes-lisibles', z >= 1);
+        root.classList.toggle('villes-lisibles', z >= 2);
         const c = map.getCenter();
         setCenter(fromLatLng(c));
       };
       map.on('moveend zoomend', sync);
-      map.setView(bounds.getCenter(), 5, { animate: false }); // au plus près : fixer le zoom minimum ne déclenche alors aucune animation
+      map.setView(bounds.getCenter(), 6, { animate: false }); // au plus près : fixer le zoom minimum ne déclenche alors aucune animation
       map.setView(bounds.getCenter(), limits() + startZoom(), { animate: false });
       const ro = new ResizeObserver(() => limits());
       ro.observe(box.current);
@@ -124,7 +126,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
       setCtx({ L, map, bounds, startZoom });
     });
     return () => { dead = true; map?.remove(); setCtx(null); };
-  }, [fond, height, fromLatLng]);
+  }, [fond, width, height, fromLatLng]);
 
   // ---------- Contours des comtés, en blanc ----------
   useEffect(() => {
@@ -158,7 +160,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
       if (filter && !label && (isPin ? 'repere' : catOf(p)) !== filter) return;
       const drag = moving && !isPin;
       const m = L.marker(pos(p.x, p.y), {
-        icon: L.divIcon({ className: `carte-ancre${drag ? ' deplacable' : ''}`, html: markerElement(p, isPin), iconSize: [0, 0] }),
+        icon: L.divIcon({ className: `carte-ancre${drag ? ' deplacable' : ''}`, html: markerElement(p, isPin, !fond && !moving && isPrinted(p)), iconSize: [0, 0] }),
         draggable: drag, keyboard: !label || isStaff, interactive: !label || isStaff,
         title: '', alt: p.name ?? p.label, zIndexOffset: { comte: -2000, ville: -1000 }[p.kind] ?? (isPin ? 1000 : 0),
       }).addTo(group);
@@ -171,7 +173,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
     places.forEach((p) => add(p, false));
     pins.forEach((p) => add(p, true));
     return () => group.remove();
-  }, [ctx, places, pins, filter, moving, isStaff, pos, fromLatLng, run]);
+  }, [ctx, places, pins, filter, moving, isStaff, fond, pos, fromLatLng, run]);
 
   // ---------- Clic sur la carte : centre le viseur, ou ajoute un point au tracé ----------
   const tracing = mode?.type === 'trace';
@@ -322,7 +324,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
         <button type="button" className="carte-cmd" disabled={busy || Boolean(mode)} onClick={() => openSend(aim())}><MapIcon name="recu" size={18} /><span>Envoyer un point</span><kbd>G</kbd></button>
       </div>
 
-      {fond?.source && <div className="carte-source">Plan : {fond.source}</div>}
+      {size.source && <div className="carte-source">Plan : {size.source}</div>}
 
       {/* Bas de carte : placer, ou suite du placement en cours */}
       <div className="carte-bas">
