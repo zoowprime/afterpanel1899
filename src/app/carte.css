@@ -24,7 +24,7 @@
 .carte-ancre.deplacable > div { outline: 2px dashed var(--red-bright); outline-offset: 3px; }
 .carte-nom { flex: none; white-space: nowrap; line-height: 1; }
 .carte-nom.comte { font-family: var(--font-title); font-size: var(--comte); text-transform: uppercase; letter-spacing: .14em; color: #fffaf0; text-shadow: 0 0 3px #1c120b, 0 0 3px #1c120b, 0 2px 8px rgba(28, 18, 11, .8); }
-.carte-nom.ville { position: relative; font-family: var(--font-paper); font-size: var(--ville); color: var(--ink); text-shadow: 0 0 3px #f0e2bd, 0 0 3px #f0e2bd, 0 0 6px #f0e2bd, 0 0 8px #f0e2bd; }
+.carte-nom.ville { position: relative; font-family: var(--font-paper); font-size: var(--ville); font-weight: 600; color: #1c0f07; text-shadow: 0 0 2px #f3e6c4, 0 0 2px #f3e6c4, 0 0 3px #f3e6c4, 0 0 3px #f3e6c4, 0 0 4px #f3e6c4, 0 0 5px #f3e6c4; }
 .carte-nom.ville i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg); background: var(--ink-red); border: 2px solid #f6ecd0; box-shadow: 0 0 0 1px var(--ink); }
 .carte-nom.ville { width: 0; height: 0; }
 .carte-nom.ville span { position: absolute; left: 0; top: 9px; transform: translateX(-50%); }

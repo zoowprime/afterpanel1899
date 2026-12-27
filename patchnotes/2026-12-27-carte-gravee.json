@@ -1,0 +1,14 @@
+{
+  "emoji": "🚂",
+  "titre": "La carte est redessinée",
+  "accroche": "Les arpenteurs sont repassés : cette fois, rien ne manque sur le papier.",
+  "image": "rails",
+  "nouveautes": [
+    { "nom": "Routes et chemins de fer", "texte": "Les villes sont maintenant reliées par des routes, des sentiers, des voies ferrées et des ponts." },
+    { "nom": "Villes et campagnes", "texte": "En zoomant, tu vois les rues, les maisons, les champs et les fermes isolées." }
+  ],
+  "ameliorations": [
+    { "nom": "Dessin", "texte": "Relief plus marqué, forêts plus denses et couleurs plus sombres." }
+  ],
+  "corrections": []
+}
