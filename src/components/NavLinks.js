@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import Icon from './Icon';
+import Icon, { Lock } from './Icon';
 
 export default function NavLinks({ enJeu, isStaff }) {
   const path = usePathname();
@@ -15,12 +15,15 @@ export default function NavLinks({ enJeu, isStaff }) {
   ];
   return (
     <nav className="nav" aria-label="Navigation principale">
-      {links.map((l) => {
+      {links.map((l, i) => {
         const active = l.href === '/' ? path === '/' : path.startsWith(l.href);
         return (
           <Link key={l.href} href={l.href} className={`${active ? 'active' : ''}${l.lock ? ' locked' : ''}`}
             aria-current={active ? 'page' : undefined}>
-            <Icon name={l.lock ? 'lock' : l.icon} size={16} />
+            <span className="nav-icon">
+              <Icon name={l.icon} size={20} />
+              {'lock' in l && <Lock open={!l.lock} size={13} index={i} />}
+            </span>
             {l.label}
             {l.lock && <span className="sr-only"> (verrouillé)</span>}
           </Link>

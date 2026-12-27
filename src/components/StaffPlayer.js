@@ -19,9 +19,9 @@ export default function StaffPlayer({ fiche, catalog }) {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-        <img src={fiche.avatar} alt="" style={{ width: 72, height: 72, borderRadius: '50%', border: '2px solid var(--line-soft)' }} />
+        <img src={fiche.avatar} alt="" style={{ width: 72, height: 72, filter: 'grayscale(.7) sepia(.25)' }} />
         <div>
-          <div style={{ fontFamily: 'var(--font-title)', fontSize: 30, textTransform: 'uppercase', letterSpacing: 1 }}>{fiche.identity[0][1]}</div>
+          <div style={{ fontFamily: 'var(--font-title)', fontSize: 44, lineHeight: 1, textTransform: 'uppercase', letterSpacing: 1 }}>{fiche.identity[0][1]}</div>
           <div className="muted">{fiche.globalName ? `${fiche.globalName} · ` : ''}@{fiche.username}</div>
           <div className="chips" style={{ marginTop: 6 }}>
             {fiche.isStaff && <span className="chip" style={{ borderColor: 'var(--red-bright)' }}>Staff</span>}
