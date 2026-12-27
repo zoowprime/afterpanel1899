@@ -77,29 +77,44 @@ function clip(v, max = 1024) {
   return s.length > max ? `${s.slice(0, max - 3)}...` : s;
 }
 
+/** Icône du serveur Discord, demandée une seule fois puis gardée en mémoire. */
+let iconRequest = null;
+function guildIcon() {
+  iconRequest ??= bot(`/guilds/${env.guildId}`)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`Icône du serveur illisible (${res.status})`);
+      const { icon } = await res.json();
+      return icon ? `https://cdn.discordapp.com/icons/${env.guildId}/${icon}.png?size=128` : undefined;
+    })
+    .catch(() => {
+      iconRequest = null; // nouvel essai au prochain log
+      return undefined;
+    });
+  return iconRequest;
+}
+
 /**
  * Envoie un log dans le salon de logs du bot, au même format que AfterBot
- * (rouge foncé, Membre / Identité RP / Depuis / Date, pied « AfterBot • After Story »).
+ * (« Journal After Story », Membre / Staff / Identité RP / Depuis, pied « AfterBot • After Story »).
  * Ne fait jamais planter l'action du joueur si Discord ne répond pas.
  */
 export async function sendLog({ emoji, title, user, rpIdentity, by, fields = [] }) {
   if (!env.logChannelId) return;
-  const out = [];
-  if (user) {
-    out.push({ name: '👤 Membre', value: `<@${user.discord_id}> (${user.username})` });
-    out.push({ name: '🪪 Identité RP', value: rpIdentity || 'Non renseignée', inline: true });
-    out.push({ name: '🖥️ Depuis', value: 'Panel RP', inline: true });
-  }
-  if (by && by.discord_id !== user?.discord_id) {
-    out.push({ name: '🛡️ Par', value: `<@${by.discord_id}> (${by.username})` });
-  }
-  for (const f of fields) out.push({ name: f.name, value: clip(f.value), inline: Boolean(f.inline) });
-  out.push({ name: '📅 Date', value: formatDate() });
+  const people = [];
+  if (user) people.push(`👤 **Membre** : <@${user.discord_id}> (\`${user.username}\`)`);
+  if (by && by.discord_id !== user?.discord_id) people.push(`👮 **Staff** : <@${by.discord_id}> (\`${by.username}\`)`);
+  const out = [
+    ...(rpIdentity ? [{ name: '🪪 Identité RP', value: rpIdentity, inline: true }] : []),
+    ...fields,
+    { name: '🖥️ Depuis', value: 'Panel After Story' },
+  ];
 
   const embed = {
     color: env.embedColor,
+    author: { name: 'Journal After Story', icon_url: await guildIcon() },
     title: `${emoji} ${title}`,
-    fields: out.slice(0, 25),
+    description: people.join('\n') || undefined,
+    fields: out.slice(0, 25).map((f) => ({ name: f.name, value: clip(f.value), inline: Boolean(f.inline) })),
     footer: { text: 'AfterBot • After Story' },
     timestamp: new Date().toISOString(),
   };

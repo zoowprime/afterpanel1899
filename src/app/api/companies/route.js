@@ -1,7 +1,8 @@
 import { route, ok, fail, str, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
 import { companyType } from '@/lib/companies';
-import { addHistory, GameError, notify, rpName } from '@/lib/game';
+import { addHistory, GameError, money, notify, rpName } from '@/lib/game';
+import { MAX_CENTS, refundClients, setReserve } from '@/lib/bank';
 import { sendLog } from '@/lib/discord';
 
 // Création et dissolution d'entreprises : modérateur et plus.
@@ -39,6 +40,7 @@ export const POST = route(async ({ user, body }) => {
       const id = int(body.id);
       const { rows: [co] } = await client.query('SELECT * FROM companies WHERE id = $1', [id]);
       if (!co) throw new GameError('Entreprise introuvable.');
+      if (co.type_key === 'banque') await refundClients(client, id, co.name);
       await client.query('DELETE FROM companies WHERE id = $1', [id]);
       const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [co.owner_id]);
       const type = companyType(co.type_key);
@@ -46,6 +48,15 @@ export const POST = route(async ({ user, body }) => {
       return { log: { emoji: '🏚️', title: 'Entreprise dissoute', fields: [
         { name: '🏢 Entreprise', value: `${co.name} (${type?.label ?? co.type_key})` },
         { name: '👔 Ancien patron', value: `<@${co.owner_id}>${c ? ` (${rpName(c)})` : ''}` },
+      ] } };
+    }
+    if (action === 'bank_reserve') {
+      const cents = int(body.cents);
+      if (!(cents >= 0 && cents <= MAX_CENTS)) throw new GameError('Montant invalide.');
+      const { bank, before } = await setReserve(client, int(body.id), cents, user.discord_id);
+      return { log: { emoji: '🏛️', title: 'Coffre central modifié (staff)', fields: [
+        { name: '🏦 Banque', value: bank.name },
+        { name: '💵 Réserve', value: `${money(before)} → ${money(cents)}` },
       ] } };
     }
     throw new GameError('Action inconnue.');

@@ -10,8 +10,7 @@ const SOIF_PER_MIN = 1 / 4; // 100 % -> 0 en un peu moins de 7 h de jeu
 const MIN = 60 * 1000;
 
 export const rpName = (c) => (c ? `${c.prenom} ${c.nom}` : null);
-export const money = (cents) =>
-  `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+export { money } from './money';
 
 export function enJeuUntil(c) {
   if (!c?.last_check_at) return null;

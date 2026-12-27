@@ -4,6 +4,7 @@ import { loadPlayer } from '@/lib/player';
 import { query } from '@/lib/db';
 import { companyOf, companyView, loadCompany } from '@/lib/company';
 import { money } from '@/lib/game';
+import { bankTotal } from '@/lib/bank';
 import Icon, { Lock } from '@/components/Icon';
 import CheckIn from '@/components/CheckIn';
 import Notifications from '@/components/Notifications';
@@ -32,6 +33,7 @@ const TILES = [
   { href: '/metiers', title: 'Métiers', text: 'Ton entreprise et celles de la ville : postule quand elles recrutent.', icon: 'work', lock: true, art: 'metiers' },
   { href: '/actions', title: 'Actions', text: 'Actions joueurs /me et /do, coma.', icon: 'bolt', lock: true, art: 'actions' },
   { href: '/telegraphe', title: 'Télégraphe', text: 'Ta boîte postale et ton numéro de télégramme.', icon: 'wire', lock: true, art: 'telegraphe' },
+  { href: '/banque', title: 'Banque', text: 'Ton compte, tes chèques, tes prêts et ton coffre privé.', icon: 'bank', lock: true, art: 'banque' },
 ];
 
 export default async function Home({ searchParams }) {
@@ -63,7 +65,7 @@ export default async function Home({ searchParams }) {
         <div className="chips">
           <span className="chip">{job ?? 'Sans métier'}</span>
           <span className="chip">{money(c.cash_cents)} en poche</span>
-          <span className="chip">Banque : {money(c.bank_cents)}</span>
+          <span className="chip">Banque : {money(await bankTotal({ query }, c))}</span>
           {notifs.length > 0 && <a className="chip on" href="#nouveautes">{notifs.length} {notifs.length > 1 ? 'nouveautés' : 'nouveauté'}</a>}
         </div>
         <CheckIn enJeu={enJeu} />

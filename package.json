@@ -8,12 +8,14 @@
     "build": "next build",
     "start": "node start.mjs",
     "start:panel": "next start -p ${PORT:-3000}",
-    "start:bot": "node bot/src/index.js"
+    "start:bot": "node bot/src/index.js",
+    "patchnotes": "node bot/src/patchnotes/check.js"
   },
   "engines": {
     "node": ">=22.13"
   },
   "dependencies": {
+    "@napi-rs/canvas": "^1.2.1",
     "discord.js": "^14.28.1",
     "iron-session": "^8.0.4",
     "leaflet": "^1.9.4",

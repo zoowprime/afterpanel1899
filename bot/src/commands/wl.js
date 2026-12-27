@@ -1,6 +1,8 @@
-const { SlashCommandBuilder, InteractionContextType, MessageFlags, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, InteractionContextType, MessageFlags } = require('discord.js');
 const config = require('../config');
 const { replyError, replySuccess } = require('../utils/moderation');
+const { brandEmbed, card, userLabel } = require('../utils/embeds');
+const { renderBanner, drawable } = require('../utils/banner');
 const { sendLog } = require('../utils/logger');
 const { formatDate } = require('../utils/time');
 
@@ -8,22 +10,53 @@ const TYPES = { legale: 'Whitelist légale', illegale: 'Whitelist illégale', ci
 
 /** Embed "Informations de la whitelist" (MP au joueur et logs). */
 function whitelistEmbed({ accepted, user, type, infos, sponsor, staff }) {
-  return new EmbedBuilder()
-    .setColor(config.embedColor)
-    .setTitle(accepted ? '📜 Informations de la whitelist' : '📜 Whitelist refusée')
-    .setThumbnail(user.displayAvatarURL({ size: 128 }))
-    .addFields(
-      { name: '👤 Membre', value: `${user}`, inline: true },
-      ...(accepted ? [{ name: '🏷️ Type de whitelist', value: TYPES[type], inline: true }] : []),
+  return brandEmbed({
+    emoji: '📜',
+    title: accepted ? 'Informations de la whitelist' : 'Whitelist refusée',
+    description: `👤 **Membre** : ${userLabel(user)}\n${accepted ? '✅ **Whitelist par**' : '❌ **Refusée par**'} : ${userLabel(staff)}`,
+    thumbnail: user.displayAvatarURL({ size: 128 }),
+    fields: [
+      ...(accepted
+        ? [
+            { name: '🏷️ Type de whitelist', value: TYPES[type], inline: true },
+            { name: '🤝 Parrainé par', value: sponsor ? `${sponsor}` : 'Aucun parrain', inline: true },
+          ]
+        : []),
       {
         name: accepted ? 'ℹ️ Informations supplémentaires' : 'ℹ️ Raison du refus',
         value: infos || (accepted ? 'Aucune information supplémentaire.' : 'Aucune raison précisée.'),
       },
-      ...(accepted ? [{ name: '🤝 Parrainé par', value: sponsor ? `${sponsor}` : 'Aucun parrain renseigné.' }] : []),
-      { name: accepted ? '✅ Whitelist par' : '❌ Refusée par', value: `${staff}` },
-    )
-    .setFooter({ text: 'After Story • Whitelist' })
-    .setTimestamp(new Date());
+    ],
+    footer: 'After Story • Whitelist',
+  });
+}
+
+/** Annonce publique : uniquement le résultat. */
+async function announcePayload({ accepted, user, member }) {
+  const name = drawable(member?.displayName) || drawable(user.username) || 'Voyageur';
+  const title = accepted ? `Bienvenue dans l'Ouest ${name}` : `Pas cette fois ${name}`;
+  return card({
+    tone: accepted ? 'or' : 'cendre',
+    banner: await renderBanner({
+      image: accepted ? 'campement' : 'cloture',
+      label: 'Whitelist',
+      title,
+      subtitle: accepted ? 'Whitelist acceptée' : 'Whitelist refusée',
+      avatar: (member ?? user).displayAvatarURL({ extension: 'png', forceStatic: true, size: 256 }),
+      tone: accepted ? 'or' : 'cendre',
+    }),
+    bannerName: 'whitelist.jpg',
+    bannerAlt: `${name} : whitelist ${accepted ? 'acceptée' : 'refusée'}`,
+    blocks: [
+      {
+        text: accepted
+          ? `### ✅ Whitelist acceptée\nFélicitations ${user}, ta whitelist est **acceptée**. Bienvenue sur **After Story 1899** !`
+          : `### ❌ Whitelist refusée\n${user}, ta whitelist est **refusée**. Les détails te sont envoyés en message privé.`,
+      },
+    ],
+    footer: 'After Story • Whitelist',
+    mentions: [user.id],
+  });
 }
 
 module.exports = {
@@ -75,18 +108,8 @@ module.exports = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     // Annonce publique : uniquement le résultat.
-    const announce = new EmbedBuilder()
-      .setColor(config.embedColor)
-      .setTitle(accepted ? '✅ Whitelist acceptée' : '❌ Whitelist refusée')
-      .setDescription(
-        accepted
-          ? `Félicitations ${user}, ta whitelist est **acceptée**. Bienvenue sur **After Story 1899** ! 🤠`
-          : `${user}, ta whitelist est **refusée**. Les détails t'ont été envoyés en message privé.`,
-      )
-      .setThumbnail(user.displayAvatarURL({ size: 128 }))
-      .setFooter({ text: 'After Story • Whitelist' })
-      .setTimestamp(new Date());
-    await channel.send({ content: `${user}`, embeds: [announce] });
+    const member = interaction.options.getMember('joueur');
+    await channel.send(await announcePayload({ accepted, user, member }));
 
     // Détails : en MP au joueur et dans les logs.
     const details = whitelistEmbed({ accepted, user, type, infos, sponsor, staff: interaction.user });
@@ -100,3 +123,6 @@ module.exports = {
     });
   },
 };
+
+module.exports.announcePayload = announcePayload;
+module.exports.whitelistEmbed = whitelistEmbed;
