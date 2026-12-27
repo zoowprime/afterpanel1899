@@ -60,8 +60,8 @@ module.exports = {
   logChannelId: env.LOG_CHANNEL_ID,
   whitelistChannelId: env.WHITELIST_CHANNEL_ID,
   patchNoteChannelId: env.PATCH_NOTE_CHANNEL_ID || '1586817209605296158',
-  // Arrivées et départs : rien n'est envoyé tant que ce salon n'est pas renseigné.
-  welcomeChannelId: env.WELCOME_CHANNEL_ID || null,
+  // Arrivées et départs.
+  welcomeChannelId: env.WELCOME_CHANNEL_ID || '1582116422958715000',
   oralVoiceChannelIds: (env.ORAL_VOICE_CHANNEL_IDS || '').split(',').map((id) => id.trim()).filter(Boolean),
 
   tickets: {

@@ -59,11 +59,6 @@ async function goodbyePayload(member) {
 }
 
 module.exports = (client) => {
-  if (!config.welcomeChannelId) {
-    console.log('[accueil] WELCOME_CHANNEL_ID vide : pas de message d\'arrivée ni de départ.');
-    return;
-  }
-
   const send = async (member, build) => {
     try {
       const channel = await client.channels.fetch(config.welcomeChannelId);
