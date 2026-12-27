@@ -2,8 +2,11 @@
 // Les positions vont de 0 à 1 (gauche → droite, haut → bas) : elles restent valables si l'image de fond change.
 import ZONES from './carte-zones.json';
 
-/** Fond d'origine, dessiné pour le serveur (tuiles dans public/carte/). */
-export const DEFAULT_MAP = { width: 8192, height: 6144 };
+/**
+ * Fond d'origine : la carte de Red Dead Redemption 2 (tuiles dans public/carte/, faites par scripts/carte/tuiles.py).
+ * units : largeur en unités Leaflet, pour que les tuiles tombent sur des pixels entiers.
+ */
+export const DEFAULT_MAP = { width: 7680, height: 5888, units: 480, source: 'Red Dead Redemption 2 © Rockstar Games' };
 export const MAX_PINS = 30; // repères personnels et points reçus, par joueur
 export const MAX_FOND_MB = 25;
 export const MAX_FOND_SIDE = 8192;
@@ -66,12 +69,12 @@ export const companyIcon = (type) => COMPANY_ICONS[type] ?? 'magasin';
 /** Icônes que le staff peut poser (les repères sont réservés aux joueurs). */
 export const PLACE_ICONS = Object.keys(MAP_ICONS).filter((k) => MAP_ICONS[k].cat !== 'repere');
 
-const COMTES = { Ambarino: [0.33, 0.215], 'New Hanover': [0.715, 0.338], Lemoyne: [0.785, 0.64], 'West Elizabeth': [0.35, 0.52], 'New Austin': [0.235, 0.7] };
+const COMTES = { Ambarino: [0.5664, 0.2113], 'New Hanover': [0.7161, 0.3522], Lemoyne: [0.7682, 0.4949], 'West Elizabeth': [0.4753, 0.4185], 'New Austin': [0.2279, 0.731] };
 const VILLES = {
-  Valentine: [0.5469, 0.3314], 'Emerald Ranch': [0.7051, 0.39], Annesburg: [0.8452, 0.2865], 'Van Horn': [0.8652, 0.3997],
-  Rhodes: [0.6748, 0.6667], 'Saint-Denis': [0.8262, 0.7604], Strawberry: [0.2407, 0.401], Blackwater: [0.4399, 0.6198],
-  Armadillo: [0.2798, 0.7669], Tumbleweed: [0.1562, 0.7676],
+  Valentine: [0.5965, 0.3312], 'Emerald Ranch': [0.7464, 0.382], Annesburg: [0.8759, 0.2639], 'Van Horn': [0.8784, 0.3599], Rhodes: [0.7382, 0.569], 'Saint-Denis': [0.8488, 0.5647], Strawberry: [0.4663, 0.465], Blackwater: [0.5509, 0.5679], Armadillo: [0.3029, 0.7143], Tumbleweed: [0.1445, 0.7537],
 };
+/** Noms déjà imprimés sur la carte du jeu : le panel les écrit seulement quand la carte est trop loin pour les lire. */
+export const isPrinted = (p) => Object.hasOwn(p.kind === 'comte' ? COMTES : p.kind === 'ville' ? VILLES : {}, p.name);
 export const DEFAULT_LABELS = [
   ...Object.entries(COMTES).map(([name, [x, y]]) => ({ kind: 'comte', name, x, y, outline: ZONES[name] })),
   ...Object.entries(VILLES).map(([name, [x, y]]) => ({ kind: 'ville', name, x, y, outline: null })),
@@ -98,7 +101,7 @@ export function describePoint(labels, x, y) {
   let best = 0.1;
   for (const l of labels) {
     if (l.kind !== 'ville') continue;
-    const d = Math.hypot(l.x - x, (l.y - y) * 0.75);
+    const d = Math.hypot(l.x - x, (l.y - y) * 0.77);
     if (d < best) { best = d; near = l; }
   }
   const parts = [near ? `Près de ${near.name}` : null, comte?.name].filter(Boolean);
