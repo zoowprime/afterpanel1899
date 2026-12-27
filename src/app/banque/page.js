@@ -1,6 +1,7 @@
 import '@/app/banque.css';
 import Locked from '@/components/Locked';
 import Bank from '@/components/Bank';
+import { Scene } from '@/components/BankParts';
 import { loadPlayer } from '@/lib/player';
 import { transaction } from '@/lib/db';
 import { bankView, receivedCheques, LOAN_DAYS, SAFE_KG } from '@/lib/bank';
@@ -19,13 +20,16 @@ export default async function BanquePage() {
   });
 
   return (
-    <main className="page">
-      <div className="page-title"><h1>Banque</h1></div>
+    <main className="bq-page">
+      <h1 className="sr-only">Banque</h1>
       {data.banks.length === 0 ? (
-        <section className="card stack bk-empty">
-          <div className="h2">Aucune banque en ville</div>
-          <p className="muted">Une banque ouvre quand le staff crée l’entreprise et lui donne un directeur (Staff, Entreprises, Banque).</p>
-        </section>
+        <div className="bq bq-closed">
+          <Scene name="hall" />
+          <section className="paper bk-slip bk-open">
+            <div className="bk-slip-kind">Fermé</div>
+            <p>Aucune banque n’a encore ouvert en ville. Elle ouvrira quand le staff aura nommé un directeur (Staff, Entreprises, Banque).</p>
+          </section>
+        </div>
       ) : (
         <Bank
           me={{ id: c.discord_id, name: rpName(c), cash: c.cash_cents, waiting: c.bank_cents }}

@@ -1,0 +1,17 @@
+{
+  "emoji": "🏦",
+  "titre": "Pousse la porte de la banque",
+  "accroche": "Le parquet craque, la lampe à pétrole vacille. Derrière les barreaux, le caissier lève les yeux.",
+  "image": "escalier",
+  "nouveautes": [
+    { "nom": "Le hall", "texte": "la banque se visite : clique sur le guichet, l'écritoire, le registre, la direction ou la salle des coffres." },
+    { "nom": "De vrais billets", "texte": "pose tes billets et tes pièces un par un sur le comptoir, le caissier les compte devant toi." },
+    { "nom": "Le coffre central", "texte": "la direction voit les étagères se remplir ou se vider selon les réserves de la banque." }
+  ],
+  "ameliorations": [
+    { "nom": "Chèques, virements et contrats", "texte": "ils se remplissent directement sur le papier, avec signature et cachet de cire." },
+    { "nom": "Relevé", "texte": "tes opérations sont écrites dans un grand livre relié, page après page." },
+    { "nom": "Coffre privé", "texte": "tes objets sont posés dans un tiroir de velours." }
+  ],
+  "corrections": []
+}
