@@ -6,12 +6,9 @@
 .bk-banks { display: flex; flex-wrap: wrap; gap: 8px; }
 .bk-end, .bk-close { display: flex; justify-content: flex-end; }
 
-/* Papier : valeurs par défaut (:where = la classe .paper commune passe devant). */
-:where(.paper) { color: #2a1a10; background: linear-gradient(180deg, #e9dcbc, #d8c69b); box-shadow: inset 0 0 40px rgba(120, 80, 30, .35), 0 8px 22px rgba(0, 0, 0, .5); border-radius: var(--r-sm); }
-.bk .paper { padding: 20px 22px; font-family: 'IM Fell English', var(--font-body); }
+/* Papier */
+.bk .paper { font-family: 'IM Fell English', var(--font-body); }
 .bk .paper .field label { color: inherit; }
-.bk .paper .btn:not(.primary) { color: var(--text); background: #2a1a10; }
-.bk .paper .btn.danger { color: #f0b3a8; }
 
 /* Façade */
 .bk-front { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
@@ -60,7 +57,7 @@
 .bk-sign { font-family: 'Pinyon Script', cursive; font-size: 1.6em; line-height: 1; }
 
 /* Registres */
-.bk .paper.bk-ledger { padding: 8px 18px 14px; max-height: 560px; overflow: auto; }
+.bk .paper.bk-ledger { max-height: 560px; overflow: auto; }
 .bk-ledger table { width: 100%; border-collapse: collapse; font-size: 16px; }
 .bk-ledger th { padding: 10px 8px; text-align: left; font-family: var(--font-title); font-weight: 400; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; color: #7a1f16; border-bottom: 2px solid #6b2a1a; }
 .bk-ledger td { padding: 7px 8px; border-bottom: 1px solid rgba(80, 45, 20, .28); vertical-align: top; }
@@ -108,7 +105,6 @@
   .bk-reserve { font-size: 38px; }
   .bk-stats { grid-template-columns: 1fr 1fr; }
   .bk-front { justify-content: center; text-align: center; }
-  .bk .paper { padding: 18px 16px; }
   .bk-stamp { font-size: 19px; }
   /* Registre : une fiche par opération au lieu d'un tableau large. */
   .bk-ledger thead { display: none; }

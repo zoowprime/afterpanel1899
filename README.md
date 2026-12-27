@@ -42,4 +42,5 @@ Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul 
 - **Images de fond** qui défilent (14 fournies) : mets tes images dans `public/backgrounds/` et liste-les dans `src/lib/backgrounds.js`. `BACKGROUND_OPACITY` règle leur visibilité.
 - **Certificat d'identité** : `public/papiers/certificat.jpg` ; la position des champs est dans `src/components/IdCard.js`.
 - **Musique** : mets un fichier dans `public/music/` et indique son chemin dans `MUSIC` (`src/lib/backgrounds.js`).
-- **Couleurs** : en haut de `src/app/globals.css`.
+- **Couleurs et cadres** : en haut de `src/app/globals.css`. Textures dans `public/ui/`, illustrations rouge et noir des tuiles d'accueil dans `public/art/`, polices libres (licence OFL) dans `public/fonts/`.
+- **Nouvelle page** : `.page`, `.card`, `.btn`, `.tabs`, `.input`, `.chip`, `.modal`, `.paper` (papier vieilli) et `.rule` (filet) suffisent, sans couleur ni police écrite en dur.

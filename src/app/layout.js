@@ -15,7 +15,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0d0b09',
+  themeColor: '#0b0908',
 };
 
 export const dynamic = 'force-dynamic';
@@ -25,11 +25,12 @@ export default async function RootLayout({ children }) {
   return (
     <html lang="fr">
       <head>
+        <link rel="preload" href="/fonts/after-story-lino.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English:ital@0;1&family=Oswald:wght@400;600;700&family=Pinyon+Script&family=Rye&display=swap"
+          href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pinyon+Script&display=swap"
         />
       </head>
       <body>

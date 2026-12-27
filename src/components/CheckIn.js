@@ -1,28 +1,40 @@
 'use client';
+import { useEffect, useState } from 'react';
 import { useAction } from './useAction';
 
 export default function CheckIn({ enJeu }) {
   const { run, busy, toastEl } = useAction();
+  const [annonce, setAnnonce] = useState(false);
+
+  useEffect(() => {
+    if (!annonce) return undefined;
+    const t = setTimeout(() => setAnnonce(false), 1700);
+    return () => clearTimeout(t);
+  }, [annonce]);
 
   return (
     <>
-      <section className="card" style={{ padding: '20px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
-        <span aria-hidden="true" style={{ width: 12, height: 12, borderRadius: '50%', background: enJeu ? '#6f9a3c' : '#6b6253' }} />
-        <div style={{ flex: '1 1 380px' }}>
-          <div className="h2">{enJeu ? 'Tu es en jeu' : 'Tu n’es pas en jeu'}</div>
-          <div className="muted" style={{ fontSize: 17 }}>
-            {enJeu
-              ? 'Ta sacoche et tes métiers sont ouverts. Toutes les 40 min, on te demande si tu es toujours là.'
-              : 'Pointe en arrivant sur le jeu. Toutes les 40 min, on te demande si tu es toujours là.'}
-          </div>
+      <div className={`pointage${enJeu ? ' en-jeu' : ''}`}>
+        <div className="pointage-etat">
+          <span className="pointage-point" aria-hidden="true" />
+          <span>
+            <b>{enJeu ? 'En jeu' : 'Pas en jeu'}</b>
+            <small>{enJeu ? 'Tout est ouvert' : 'Tu es sur Red Dead ?'}</small>
+          </span>
         </div>
         {enJeu ? (
-          <button className="btn" disabled={busy} onClick={() => run('/api/checkin', { action: 'stop' })}>Je quitte le jeu</button>
+          <button className="btn big" disabled={busy} onClick={() => run('/api/checkin', { action: 'stop' })}>Je quitte le jeu</button>
         ) : (
-          <button className="btn primary big" disabled={busy} onClick={() => run('/api/checkin', { action: 'start' })}>Je suis en jeu</button>
+          <button className="btn primary big" disabled={busy}
+            onClick={async () => { if (await run('/api/checkin', { action: 'start' })) setAnnonce(true); }}>Je suis en jeu</button>
         )}
-      </section>
-
+      </div>
+      <p className="pointage-aide">Toutes les 40 min, on te demande si tu es toujours là.</p>
+      {annonce && (
+        <div className="annonce" role="status">
+          <div className="annonce-in"><b>En selle</b><span>Le panel est ouvert. Bon jeu !</span></div>
+        </div>
+      )}
       {toastEl}
     </>
   );
