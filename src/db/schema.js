@@ -259,6 +259,39 @@ CREATE TABLE IF NOT EXISTS bank_safe_items (
   quantity INTEGER NOT NULL CHECK (quantity > 0),
   PRIMARY KEY (safe_id, item_key)
 );
+
+-- Carte : entreprises, lieux, noms des villes et des comtés. x et y vont de 0 à 1.
+-- kind : 'entreprise', 'lieu', 'ville' ou 'comte' (outline = contour du comté, en JSON).
+CREATE TABLE IF NOT EXISTS map_places (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind        TEXT NOT NULL,
+  icon        TEXT,
+  name        TEXT,
+  description TEXT,
+  x           REAL NOT NULL,
+  y           REAL NOT NULL,
+  outline     TEXT,
+  company_id  INTEGER UNIQUE REFERENCES companies(id) ON DELETE CASCADE,
+  created_by  TEXT,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+
+-- Carte : repères personnels. kind : 'repere', 'destination' (une seule) ou 'recu' (envoyé par un joueur).
+CREATE TABLE IF NOT EXISTS map_pins (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner_id    TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  kind        TEXT NOT NULL,
+  label       TEXT NOT NULL,
+  x           REAL NOT NULL,
+  y           REAL NOT NULL,
+  created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS map_pins_owner_idx ON map_pins (owner_id);
+
+CREATE TABLE IF NOT EXISTS map_settings (
+  key         TEXT PRIMARY KEY,
+  value       TEXT NOT NULL
+);
 `;
 
 // Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).

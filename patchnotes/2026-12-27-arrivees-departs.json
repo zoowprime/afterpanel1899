@@ -1,0 +1,10 @@
+{
+  "emoji": "🐎",
+  "titre": "Chaque arrivée a son affiche",
+  "accroche": "Quand quelqu'un pousse la porte du saloon, tout le monde le sait.",
+  "image": "plaines",
+  "nouveautes": [
+    { "nom": "Arrivées", "texte": "chaque nouveau membre est accueilli avec sa bannière et son avatar." },
+    { "nom": "Départs", "texte": "un dernier salut à ceux qui quittent le serveur." }
+  ]
+}
