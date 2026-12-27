@@ -165,6 +165,100 @@ CREATE TABLE IF NOT EXISTS player_actions (
   created_at  TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 CREATE INDEX IF NOT EXISTS player_actions_time_idx ON player_actions (created_at);
+
+-- ---------- Banque ----------
+-- Une banque = une entreprise de type « banque ». reserve_cents : les espèces vraiment présentes dans le coffre central.
+-- endowment_cents : la part versée par le staff (la direction ne peut pas la prendre).
+CREATE TABLE IF NOT EXISTS bank_state (
+  company_id       INTEGER PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,
+  reserve_cents    INTEGER NOT NULL DEFAULT 0 CHECK (reserve_cents >= 0),
+  endowment_cents  INTEGER NOT NULL DEFAULT 0,
+  loan_rate        REAL NOT NULL DEFAULT 10,
+  mortgage_rate    REAL NOT NULL DEFAULT 5,
+  safe_price_cents INTEGER NOT NULL DEFAULT 500
+);
+
+-- Comptes : un par personnage et par banque.
+CREATE TABLE IF NOT EXISTS bank_accounts (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id    INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  character_id  INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  number        TEXT NOT NULL UNIQUE,
+  balance_cents INTEGER NOT NULL DEFAULT 0 CHECK (balance_cents >= 0),
+  opened_at     TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (company_id, character_id)
+);
+
+-- Registre : chaque mouvement de compte ou d'espèces, avec les soldes après coup.
+CREATE TABLE IF NOT EXISTS bank_ops (
+  id            INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id    INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  account_id    INTEGER REFERENCES bank_accounts(id) ON DELETE SET NULL,
+  client_name   TEXT,
+  kind          TEXT NOT NULL,
+  label         TEXT NOT NULL,
+  amount_cents  INTEGER NOT NULL DEFAULT 0,
+  balance_after INTEGER,
+  reserve_delta INTEGER NOT NULL DEFAULT 0,
+  reserve_after INTEGER NOT NULL,
+  actor_id      TEXT,
+  created_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS bank_ops_company_idx ON bank_ops (company_id, id DESC);
+CREATE INDEX IF NOT EXISTS bank_ops_account_idx ON bank_ops (account_id, id DESC);
+
+-- Prêts et hypothèques. status : pending, active, repaid, refused, cancelled, seized.
+CREATE TABLE IF NOT EXISTS bank_loans (
+  id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id           INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  character_id         INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  kind                 TEXT NOT NULL,
+  principal_cents      INTEGER NOT NULL,
+  interest_cents       INTEGER NOT NULL,
+  principal_left       INTEGER NOT NULL,
+  interest_left        INTEGER NOT NULL,
+  rate                 REAL NOT NULL,
+  days                 INTEGER NOT NULL,
+  reason               TEXT,
+  property             TEXT,
+  property_city        TEXT,
+  property_value_cents INTEGER,
+  status               TEXT NOT NULL DEFAULT 'pending',
+  decided_by           TEXT,
+  created_at           TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  decided_at           TEXT,
+  due_at               TEXT
+);
+CREATE INDEX IF NOT EXISTS bank_loans_company_idx ON bank_loans (company_id, status);
+
+-- Chèques. status : issued, cashed, cancelled, bounced (sans provision, peut être représenté).
+CREATE TABLE IF NOT EXISTS bank_cheques (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  account_id   INTEGER NOT NULL REFERENCES bank_accounts(id) ON DELETE CASCADE,
+  payee_id     INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  amount_cents INTEGER NOT NULL,
+  memo         TEXT,
+  status       TEXT NOT NULL DEFAULT 'issued',
+  created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  cashed_at    TEXT
+);
+CREATE INDEX IF NOT EXISTS bank_cheques_payee_idx ON bank_cheques (payee_id, status);
+
+-- Coffres privés : le contenu n'est visible que par leur titulaire.
+CREATE TABLE IF NOT EXISTS bank_safes (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  opened_at    TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  UNIQUE (company_id, character_id)
+);
+CREATE TABLE IF NOT EXISTS bank_safe_items (
+  safe_id  INTEGER NOT NULL REFERENCES bank_safes(id) ON DELETE CASCADE,
+  item_key TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  PRIMARY KEY (safe_id, item_key)
+);
 `;
 
 // Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).

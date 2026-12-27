@@ -2,6 +2,7 @@ import { route, ok, fail, int, str } from '@/lib/api';
 import { transaction } from '@/lib/db';
 import { getItem } from '@/lib/items';
 import { addHistory, addItem, GameError, lockCharacter, money, notify, persistStats, removeItem, rpName } from '@/lib/game';
+import { bankTotal, forgetCharacter, setBankTotal } from '@/lib/bank';
 import { sendLog } from '@/lib/discord';
 
 // Outils staff sur la fiche d'un joueur. Chaque action est notée dans l'historique et les logs.
@@ -47,8 +48,10 @@ export const POST = route(async ({ user, body }) => {
         const cash = int(body.cash_cents);
         const bank = int(body.bank_cents);
         if (!(cash >= 0 && bank >= 0)) throw new GameError('Montants invalides.');
-        await client.query('UPDATE characters SET cash_cents = $2, bank_cents = $3 WHERE id = $1', [c.id, cash, bank]);
-        const details = `Liquide ${money(c.cash_cents)} → ${money(cash)} · Banque ${money(c.bank_cents)} → ${money(bank)}`;
+        const bankBefore = await bankTotal(client, c);
+        await client.query('UPDATE characters SET cash_cents = $2 WHERE id = $1', [c.id, cash]);
+        await setBankTotal(client, c, bank, user.discord_id);
+        const details = `Liquide ${money(c.cash_cents)} → ${money(cash)} · Banque ${money(bankBefore)} → ${money(bank)}`;
         await addHistory(client, c.id, user.discord_id, 'Argent modifié (staff)', withReason(details));
         log = { emoji: '💵', title: 'Argent modifié (staff)', fields: [{ name: '💵 Détail', value: details }] };
         break;
@@ -61,6 +64,7 @@ export const POST = route(async ({ user, body }) => {
         break;
       }
       case 'reset_character': {
+        await forgetCharacter(client, c, user.discord_id);
         await client.query('DELETE FROM characters WHERE id = $1', [c.id]);
         log = { emoji: '♻️', title: 'Personnage réinitialisé (staff)', fields: [] };
         break;

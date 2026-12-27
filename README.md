@@ -16,10 +16,11 @@ Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul 
   Faim et soif baissent seulement pendant qu'on est en jeu ; sous 15 %, le personnage est « affaibli ».
 - **Nouveautés** sur l'accueil : ce qu'on t'a donné ou montré (le certificat s'affiche comme un vrai papier).
 - **Staff** (rôles de `STAFF_ROLE_IDS`) : liste des joueurs, fiche (identité, sacoche, argent, historique), donner / retirer des objets, vider la sacoche, modifier l'argent, remettre faim et soif à 100 %, réinitialiser un personnage. Historique global.
+- **Métiers, Actions, Télégraphe** : entreprises et candidatures, actions RP, courrier entre joueurs.
+- **Banque** : chaque entreprise de type « banque » tient des comptes (dépôts, retraits, virements), des chèques, des prêts, des hypothèques et des coffres privés. Ses espèces sont limitées à la réserve du coffre central, réglable dans Staff > Entreprises. Les règles sont dans `src/lib/bank.js`.
 - **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (« Journal After Story », « 🖥️ Depuis : Panel After Story »).
 - **Patch notes** : un fichier dans `patchnotes/` par changement ; le bot le publie sur Discord à la mise en ligne (voir `patchnotes/LISEZMOI.md`).
 - **Arrivées et départs** : bannière avec l'avatar du joueur, dans le salon `WELCOME_CHANNEL_ID` (rien si vide).
-- **Métiers, Actions, Télégraphe** : pages prêtes, contenu à venir.
 
 ## Lancer en local (Windows)
 

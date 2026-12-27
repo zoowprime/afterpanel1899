@@ -27,7 +27,7 @@ export function useAction() {
         setToast(data.error || 'Action impossible.');
         return false;
       }
-      if (successMessage) setToast(successMessage);
+      if (data.message || successMessage) setToast(data.message || successMessage);
       router.refresh();
       return true;
     } catch {
