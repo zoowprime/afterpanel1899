@@ -7,18 +7,19 @@ const {
   MessageFlags,
   ModalBuilder,
   PermissionFlagsBits,
-  StringSelectMenuBuilder,
   TextInputBuilder,
   TextInputStyle,
 } = require('discord.js');
 const config = require('../config');
 const types = require('./types');
 const store = require('./store');
-const { brandEmbed, logEmbed } = require('../utils/embeds');
+const { bannerEmbed, brandEmbed, card, logEmbed, userLabel } = require('../utils/embeds');
+const { renderBanner } = require('../utils/banner');
 const { sendLog } = require('../utils/logger');
 const { formatDate } = require('../utils/time');
 
-const PANEL_SELECT_ID = 'ticket:select';
+const PANEL_BUTTON_PREFIX = 'ticket:open:';
+const OLD_PANEL_SELECT_ID = 'ticket:select';
 const TOPIC_RE = /\| id:(\d+) type:(\w+) n:(\d+)$/;
 
 // ---------------------------------------------------------------------------
@@ -77,37 +78,48 @@ async function disableButtons(message) {
 // Panel
 // ---------------------------------------------------------------------------
 
-function panelPayload() {
-  const list = types.map((t) => `${t.emoji} **${t.label}** · ${t.description}`).join('\n');
-  const embed = brandEmbed({
-    emoji: '📩',
-    title: 'Support · After Story 1899',
-    description: [
-      'Besoin du staff ? Choisis le motif de ton ticket dans le menu ci-dessous.',
-      'Un salon privé sera créé, visible seulement par toi et le staff.',
-      '',
-      list,
-      '',
-      '📌 **Avant d\'ouvrir un ticket**',
-      '• Un seul ticket ouvert à la fois.',
-      '• Sois précis et joins tes preuves dès le départ.',
-      '• Reste respectueux, le staff te répond dès que possible.',
-    ].join('\n'),
+const GROUPS = [
+  { id: 'aide', emoji: '💬', title: "Besoin d'aide" },
+  { id: 'personnage', emoji: '🎭', title: 'Ton personnage' },
+  { id: 'projets', emoji: '🐎', title: 'Tes projets' },
+];
+
+async function panelPayload() {
+  return card({
+    banner: await renderBanner({
+      image: 'sombrero',
+      label: 'Assistance',
+      title: 'On est là pour toi',
+      subtitle: "Choisis ton motif, l'équipe s'occupe du reste.",
+    }),
+    bannerName: 'assistance.jpg',
+    bannerAlt: "After Story 1899, assistance. On est là pour toi : choisis ton motif, l'équipe s'occupe du reste.",
+    blocks: [
+      {
+        text: "## 🎫 Centre d'assistance\nClique sur ton motif et remplis la petite fenêtre : un **salon privé** s'ouvre aussitôt entre toi et l'équipe.",
+      },
+      ...GROUPS.map((group) => {
+        const list = types.filter((t) => t.group === group.id);
+        return {
+          text: `### ${group.emoji} ${group.title}\n${list.map((t) => `**${t.label}** : ${t.description}`).join('\n')}`,
+          buttons: list.map((t) =>
+            new ButtonBuilder()
+              .setCustomId(`${PANEL_BUTTON_PREFIX}${t.id}`)
+              .setLabel(t.button ?? t.label)
+              .setEmoji(t.emoji)
+              .setStyle(ButtonStyle.Secondary),
+          ),
+        };
+      }),
+    ],
+    footer: 'After Story • Un seul ticket ouvert à la fois. Plus ta demande est précise, plus la réponse est rapide.',
   });
-
-  const select = new StringSelectMenuBuilder()
-    .setCustomId(PANEL_SELECT_ID)
-    .setPlaceholder('📩 Sélectionnez le motif de votre ticket')
-    .addOptions(types.map((t) => ({ label: t.label, value: t.id, description: t.description, emoji: t.emoji })));
-
-  return { embeds: [embed], components: [new ActionRowBuilder().addComponents(select)] };
 }
 
-const isPanelMessage = (message, botId) =>
-  message.author?.id === botId &&
-  message.components?.some((row) => row.components?.some((c) => c.customId === PANEL_SELECT_ID));
+/** Vrai si l'un des composants du message (même imbriqué) a un identifiant qui commence par prefix. */
+const hasComponent = (message, prefix) => JSON.stringify(message.components ?? []).includes(`"custom_id":"${prefix}`);
 
-/** Envoie le panel seulement s'il n'est pas déjà dans le salon. */
+/** Garde un seul panel dans le salon, toujours à jour. */
 async function ensurePanel(client) {
   const channel = await client.channels.fetch(config.tickets.panelChannelId).catch(() => null);
   if (!channel?.isTextBased()) {
@@ -115,9 +127,17 @@ async function ensurePanel(client) {
     return;
   }
   const messages = await channel.messages.fetch({ limit: 50 }).catch(() => null);
-  if (messages?.some((m) => isPanelMessage(m, client.user.id))) return;
-  await channel.send(panelPayload());
-  console.log('[tickets] Panel envoyé.');
+  const own = messages?.filter((m) => m.author.id === client.user.id);
+  const current = own?.find((m) => hasComponent(m, PANEL_BUTTON_PREFIX));
+
+  if (current) await current.edit({ ...(await panelPayload()), attachments: [] });
+  else {
+    await channel.send(await panelPayload());
+    console.log('[tickets] Panel envoyé.');
+  }
+
+  // Ancien panel (menu déroulant) : remplacé par le nouveau.
+  for (const old of own?.filter((m) => hasComponent(m, OLD_PANEL_SELECT_ID)).values() ?? []) await old.delete().catch(() => {});
 }
 
 // ---------------------------------------------------------------------------
@@ -130,14 +150,12 @@ function findOpenTicketOf(guild, userId) {
   );
 }
 
-async function onSelect(interaction) {
-  const type = typeById(interaction.values[0]);
-  // Remet le menu à zéro pour le prochain joueur.
-  const reset = () => interaction.message.edit(panelPayload()).catch(() => {});
+async function onOpen(interaction) {
+  const type = typeById(interaction.customId.slice(PANEL_BUTTON_PREFIX.length));
+  if (!type) return;
 
   const existing = findOpenTicketOf(interaction.guild, interaction.user.id);
   if (existing) {
-    await reset();
     return replyEphemeral(interaction, '⚠️', 'Ticket déjà ouvert', `Tu as déjà un ticket en cours : ${existing}.`);
   }
 
@@ -155,7 +173,6 @@ async function onSelect(interaction) {
     ),
   );
   await interaction.showModal(modal);
-  await reset();
 }
 
 function controlRow(status) {
@@ -233,7 +250,7 @@ async function onModal(interaction) {
     description: `Bienvenue ${user} ! Le staff a bien reçu ta demande et va te répondre ici.\nTu peux ajouter des précisions ou des preuves dans ce salon.`,
     thumbnail: user.displayAvatarURL({ size: 128 }),
     fields: [
-      { name: '👤 Joueur', value: `${user} (${user.username})`, inline: true },
+      { name: '👤 Joueur', value: userLabel(user), inline: true },
       { name: '📌 Statut', value: STATUS_LABEL.open, inline: true },
       ...answers,
       { name: '📅 Ouvert le', value: formatDate() },
@@ -243,7 +260,16 @@ async function onModal(interaction) {
   const pings = [`${user}`, ...config.ticketManagerRoleIds.map((id) => `<@&${id}>`)];
   if (type.id === 'staff' && config.roles.recruteur) pings.push(`<@&${config.roles.recruteur}>`);
 
-  await channel.send({ content: pings.join(' '), embeds: [welcome], components: [controlRow('open')] });
+  const banner = bannerEmbed(
+    await renderBanner({ image: type.image, label: `Ticket n°${pad(number)}`, title: type.label, subtitle: 'Un membre du staff arrive au galop.' }),
+    'ticket.jpg',
+  );
+  await channel.send({
+    content: pings.join(' '),
+    embeds: [banner.embed, welcome],
+    files: [banner.file],
+    components: [controlRow('open')],
+  });
 
   await sendLog(
     interaction.client,
@@ -454,8 +480,8 @@ async function onButton(interaction) {
 
 /** Point d'entrée des interactions liées aux tickets. Renvoie true si gérée. */
 async function handleTicketInteraction(interaction) {
-  if (interaction.isStringSelectMenu() && interaction.customId === PANEL_SELECT_ID) {
-    await onSelect(interaction);
+  if (interaction.isButton() && interaction.customId.startsWith(PANEL_BUTTON_PREFIX)) {
+    await onOpen(interaction);
     return true;
   }
   if (interaction.isModalSubmit() && interaction.customId.startsWith('ticket:modal:')) {
@@ -469,4 +495,4 @@ async function handleTicketInteraction(interaction) {
   return false;
 }
 
-module.exports = { ensurePanel, handleTicketInteraction, isPanelMessage, parseTicket };
+module.exports = { ensurePanel, handleTicketInteraction, panelPayload, parseTicket };

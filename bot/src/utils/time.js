@@ -15,6 +15,13 @@ function formatDate(date = new Date()) {
   return dateFormatter.format(date).replace(' à ', ' ');
 }
 
+const dayFormatter = new Intl.DateTimeFormat('fr-FR', { timeZone: config.timezone, dateStyle: 'long' });
+
+/** "27 décembre 2026", heure de Paris. */
+function formatDay(date = new Date()) {
+  return dayFormatter.format(date);
+}
+
 /** Temps écoulé lisible : "3 ans", "2 jours", "5 minutes". */
 function formatDuration(ms) {
   const units = [
@@ -50,4 +57,4 @@ function parseDuration(input) {
   return total;
 }
 
-module.exports = { formatDate, formatDuration, parseDuration };
+module.exports = { formatDate, formatDay, formatDuration, parseDuration };

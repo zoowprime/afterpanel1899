@@ -93,7 +93,6 @@ module.exports = (client) => {
         fields: [
           { name: '💬 Salon', value: `${channel}`, inline: true },
           { name: '🔢 Nombre', value: String(messages.size), inline: true },
-          ...(entry?.executor ? [{ name: '🛡️ Par', value: `${entry.executor} (${entry.executor.username})` }] : []),
         ],
       }),
     );
@@ -266,7 +265,6 @@ module.exports = (client) => {
         by: entry?.executor,
         fields: [
           { name: '🎭 Rôle', value: `${role} (${role.name})` },
-          ...(entry?.executor ? [{ name: '🛡️ Par', value: `${entry.executor} (${entry.executor.username})` }] : []),
         ],
       }),
     );
@@ -280,9 +278,9 @@ module.exports = (client) => {
       logEmbed({
         emoji: '❌',
         title: 'Rôle supprimé',
+        by: entry?.executor,
         fields: [
           { name: '🎭 Rôle', value: role.name },
-          ...(entry?.executor ? [{ name: '🛡️ Par', value: `${entry.executor} (${entry.executor.username})` }] : []),
         ],
       }),
     );
@@ -307,10 +305,10 @@ module.exports = (client) => {
       logEmbed({
         emoji: '🛠️',
         title: 'Rôle modifié',
+        by: entry?.executor,
         fields: [
           { name: '🎭 Rôle', value: `${newRole}` },
           ...fields,
-          ...(entry?.executor ? [{ name: '🛡️ Par', value: `${entry.executor} (${entry.executor.username})` }] : []),
         ],
       }),
     );
@@ -325,12 +323,12 @@ module.exports = (client) => {
       logEmbed({
         emoji,
         title,
+        by: entry?.executor,
         fields: [
           { name: '💬 Salon', value: `${channel.name}${auditType === AuditLogEvent.ChannelDelete ? '' : ` · ${channel}`}`, inline: true },
           { name: '📂 Type', value: CHANNEL_TYPES[channel.type] ?? 'Autre', inline: true },
           ...(channel.parent ? [{ name: '🗂️ Catégorie', value: channel.parent.name, inline: true }] : []),
           ...extra,
-          ...(entry?.executor ? [{ name: '🛡️ Par', value: `${entry.executor} (${entry.executor.username})` }] : []),
         ],
       }),
     );
