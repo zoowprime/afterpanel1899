@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { currentUser } from '@/lib/session';
-import { ok, fail, int } from '@/lib/api';
+import { ok, fail, int, str } from '@/lib/api';
 import { transaction, query } from '@/lib/db';
 import { sendLog } from '@/lib/discord';
 import { getCharacter, rpName } from '@/lib/game';
@@ -35,6 +35,7 @@ export async function POST(req) {
     const width = int(params.get('w'));
     const height = int(params.get('h'));
     if (!(width >= 200 && width <= MAX_FOND_SIDE && height >= 200 && height <= MAX_FOND_SIDE)) return fail('Taille d’image invalide.');
+    const source = str(params.get('source'), 120); // crédit affiché en bas de la carte
     const bytes = Buffer.from(await req.arrayBuffer());
     if (bytes.length > max) return fail(`Image trop lourde (${MAX_FOND_MB} Mo maximum).`, 413);
     const type = sniffImage(bytes);
@@ -44,9 +45,9 @@ export async function POST(req) {
     const file = `fond-${version}.${FOND_TYPES[type]}`;
     await fs.promises.mkdir(fondDir(), { recursive: true });
     await fs.promises.writeFile(path.join(fondDir(), file), bytes);
-    await transaction((client) => setSetting(client, 'fond', { file, type, width, height, version }));
+    await transaction((client) => setSetting(client, 'fond', { file, type, width, height, version, source }));
     cleanFonds(file);
-    await log(user, 'Fond de la carte changé', [{ name: '🖼️ Taille', value: `${width} × ${height}` }]);
+    await log(user, 'Fond de la carte changé', [{ name: '🖼️ Taille', value: `${width} × ${height}` }, ...(source ? [{ name: '©️ Source', value: source }] : [])]);
     return ok();
   } catch (err) {
     console.error('[carte]', err);
