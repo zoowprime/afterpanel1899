@@ -70,7 +70,7 @@ export default function Bank({ me, banks, received, bag, cities, loanDays, safeM
         <BankOffice key={bank.id} {...shared} me={me} others={banks.filter((b) => b.id !== bank.id)} />
       ) : (
         <div className="bk-body">
-          <Passbook bank={bank} me={me} act={act} busy={busy} />
+          <Passbook bank={bank} me={me} act={act} busy={busy} home={current === 'guichet'} />
           <div className="bk-panel" key={bank.id}>
             {current === 'guichet' && <Counter {...shared} me={me} />}
             {current === 'virement' && <Transfer {...shared} />}
@@ -92,10 +92,10 @@ export default function Bank({ me, banks, received, bag, cities, loanDays, safeM
 }
 
 /** Le livret de compte, ou le formulaire d'ouverture. */
-function Passbook({ bank, me, act, busy }) {
+function Passbook({ bank, me, act, busy, home }) {
   const a = bank.account;
   return (
-    <aside className="paper bk-book" aria-label="Livret de compte">
+    <aside className={`paper bk-book${home ? ' home' : ''}`} aria-label="Livret de compte">
       <div className="bk-book-head">{a ? 'Livret de compte' : 'Ouverture de compte'}</div>
       <div className="bk-book-bank">{bank.name}</div>
       {a ? (

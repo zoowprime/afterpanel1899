@@ -3,7 +3,7 @@
 .bk p, .bk dl, .bk-empty p { margin: 0; }
 .bk-empty { align-items: center; text-align: center; }
 .bk-empty p { max-width: 560px; }
-.bk-banks { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-banks { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .bk-end, .bk-close { display: flex; justify-content: flex-end; }
 
 /* Papier */
@@ -13,7 +13,7 @@
 /* Façade */
 .bk-front { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; }
 .bk-front-text { flex: 1 1 320px; min-width: 0; }
-.bk-name { margin: 4px 0; font-family: var(--font-logo); font-weight: 400; font-size: 40px; line-height: 1.1; overflow-wrap: anywhere; }
+.bk-name { margin: 4px 0; font-family: var(--font-logo); font-weight: 400; font-size: 54px; line-height: 1.1; overflow-wrap: anywhere; }
 .bk-front-vault { display: flex; flex-direction: column; align-items: center; gap: 8px; max-width: 230px; text-align: center; font-size: 16px; line-height: 1.25; }
 
 /* Porte du coffre */
@@ -41,20 +41,20 @@
 /* Livret */
 .bk-book { display: flex; flex-direction: column; gap: 12px; }
 .bk-book-head { font-family: var(--font-title); text-transform: uppercase; letter-spacing: 3px; font-size: 14px; color: #7a1f16; text-align: center; }
-.bk-book-bank { font-family: var(--font-logo); font-size: 24px; line-height: 1.15; text-align: center; padding-bottom: 12px; border-bottom: 3px double #6b2a1a; }
+.bk-book-bank { font-family: var(--font-logo); font-size: 30px; line-height: 1.15; text-align: center; padding-bottom: 12px; border-bottom: 3px double #6b2a1a; }
 .bk-lines { display: flex; flex-direction: column; }
 .bk-lines > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px solid rgba(80, 45, 20, .28); }
 .bk-lines dt { flex: none; font-style: italic; }
 .bk-lines dd { margin: 0; text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .bk-balance { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .bk-balance span { font-style: italic; }
-.bk-balance strong { font-family: var(--font-title); font-weight: 600; font-size: 34px; line-height: 1.1; }
+.bk-balance strong { font-family: var(--font-title); font-weight: 400; font-size: 40px; line-height: 1.1; }
 .bk-last { list-style: none; margin: 0; padding: 0; font-size: 16px; }
 .bk-last li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-top: 1px solid rgba(80, 45, 20, .28); }
 .bk-last span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bk-last b { flex: none; font-weight: 400; }
 .bk-note { font-size: 15px; font-style: italic; opacity: .8; }
-.bk-sign { font-family: 'Pinyon Script', cursive; font-size: 1.6em; line-height: 1; }
+.bk-sign { font-family: 'Pinyon Script', cursive; font-size: 1.6em; line-height: 1; margin-left: auto; }
 
 /* Registres */
 .bk .paper.bk-ledger { max-height: 560px; overflow: auto; }
@@ -67,13 +67,13 @@
 /* Chèques */
 .bk-cheque { position: relative; display: flex; flex-direction: column; gap: 10px; outline: 1px solid rgba(107, 42, 26, .55); outline-offset: -8px; }
 .bk-cheque-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 14px; }
-.bk-cheque-bank { font-family: var(--font-logo); font-size: 21px; line-height: 1.15; color: #6b2a1a; }
+.bk-cheque-bank { font-family: var(--font-logo); font-size: 27px; line-height: 1.15; color: #6b2a1a; }
 .bk-cheque-date { text-align: right; font-style: italic; font-size: 16px; }
 .bk-cheque-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; border-bottom: 1px solid rgba(80, 45, 20, .5); padding-bottom: 4px; }
 .bk-cheque-line span { font-size: 15px; font-style: italic; }
 .bk-cheque-line b, .bk-cheque-line i { flex: 1 1 160px; min-width: 0; font-weight: 400; font-size: 20px; }
 .bk-cheque-line i::first-letter { text-transform: uppercase; }
-.bk-cheque-line strong { padding: 2px 12px; border: 2px solid #6b2a1a; font-family: var(--font-title); font-weight: 600; font-size: 20px; white-space: nowrap; }
+.bk-cheque-line strong { margin-left: auto; padding: 2px 12px; border: 2px solid #6b2a1a; font-family: var(--font-title); font-weight: 400; font-size: 24px; white-space: nowrap; }
 .bk-cheque-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px 16px; min-height: 34px; }
 .bk-cheque-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 .bk-stamp { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-9deg); padding: 4px 18px; border: 3px solid currentColor; color: #8b1a1a; font-family: var(--font-title); font-size: 24px; text-transform: uppercase; letter-spacing: 3px; white-space: nowrap; opacity: .72; pointer-events: none; }
@@ -90,7 +90,7 @@
 /* Bureau */
 .bk-central { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 36px; }
 .bk-central > .stack { flex: 1 1 420px; min-width: 0; }
-.bk-reserve { font-family: var(--font-title); font-weight: 600; font-size: 52px; line-height: 1.1; }
+.bk-reserve { font-family: var(--font-title); font-size: 52px; line-height: 1.1; }
 .bk-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
 .bk-stats .stat-value { font-size: 22px; }
 
@@ -101,7 +101,8 @@
 @media (prefers-reduced-motion: reduce) { .bk-vault .wheel, .bk-vault .level { transition: none; } }
 @media (max-width: 960px) { .bk-body { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
-  .bk-name { font-size: 30px; }
+  .bk-name { font-size: 40px; }
+  .bk-book:not(.home) { display: none; } /* sur téléphone, le livret reste au guichet */
   .bk-reserve { font-size: 38px; }
   .bk-stats { grid-template-columns: 1fr 1fr; }
   .bk-front { justify-content: center; text-align: center; }
