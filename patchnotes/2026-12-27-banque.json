@@ -1,0 +1,18 @@
+{
+  "emoji": "🏦",
+  "titre": "La banque ouvre ses portes",
+  "accroche": "Un livret, une clé, un coffre. Reste à savoir s'il est encore plein.",
+  "image": "escalier",
+  "nouveautes": [
+    { "nom": "Comptes", "texte": "ouvre un compte par banque, dépose et retire tes dollars au guichet." },
+    { "nom": "Réserves limitées", "texte": "la banque ne peut rendre que les espèces présentes dans son coffre central. Un gros retrait peut être refusé." },
+    { "nom": "Virements", "texte": "envoie de l'argent avec un numéro de compte, même vers l'autre banque." },
+    { "nom": "Chèques", "texte": "signe un chèque à un autre citoyen. Attention aux chèques sans provision !" },
+    { "nom": "Prêts et hypothèques", "texte": "demande un financement, la direction décide. Une propriété mise en garantie peut être saisie." },
+    { "nom": "Coffres privés", "texte": "loue un coffre pour tes objets de valeur, toi seul vois ce qu'il contient." },
+    { "nom": "Relevé et grand livre", "texte": "chaque opération est écrite, pour les clients comme pour la banque." },
+    { "nom": "Bureau de la direction", "texte": "le directeur suit ses réserves, ses clients et ses prêts, et fixe ses tarifs." }
+  ],
+  "ameliorations": [],
+  "corrections": []
+}

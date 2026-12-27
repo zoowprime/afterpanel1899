@@ -11,6 +11,7 @@ export default function NavLinks({ enJeu, isStaff }) {
     { href: '/metiers', label: 'Métiers', icon: 'work', lock: !enJeu },
     { href: '/actions', label: 'Actions', icon: 'bolt', lock: !enJeu },
     { href: '/telegraphe', label: 'Télégraphe', icon: 'wire', lock: !enJeu },
+    { href: '/banque', label: 'Banque', icon: 'bank', lock: !enJeu },
     ...(isStaff ? [{ href: '/staff', label: 'Staff', icon: 'star' }] : []),
   ];
   return (

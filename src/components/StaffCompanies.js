@@ -4,6 +4,8 @@ import { useState } from 'react';
 import { useAction } from './useAction';
 import PlayerPicker from './PlayerPicker';
 import Icon from './Icon';
+import { toCents } from '@/lib/money';
+import '@/app/banque.css';
 
 /** Onglet Staff > Entreprises : types prédéfinis, création (modérateur et plus), liste et dissolution. */
 export default function StaffCompanies({ types, companies, canManage }) {
@@ -76,6 +78,19 @@ export default function StaffCompanies({ types, companies, canManage }) {
                 </div>
                 <div className="dim" style={{ fontSize: 14 }}>Créée le {c.date}{c.createdBy ? ` par ${c.createdBy}` : ''}</div>
               </div>
+              {canManage && c.reserve !== null && (
+                <form className="bank-reserve" onSubmit={(e) => {
+                  e.preventDefault();
+                  const cents = toCents(new FormData(e.currentTarget).get('reserve'));
+                  run('/api/companies', { action: 'bank_reserve', id: c.id, cents }, 'Coffre central modifié.');
+                }}>
+                  <div className="field">
+                    <label htmlFor={`reserve-${c.id}`}>Coffre central ($)</label>
+                    <input key={c.reserve} id={`reserve-${c.id}`} name="reserve" className="input" inputMode="decimal" defaultValue={(c.reserve / 100).toFixed(2).replace('.', ',')} />
+                  </div>
+                  <button className="btn" type="submit" disabled={busy}>Régler</button>
+                </form>
+              )}
               {canManage && (
                 <button className="btn danger" disabled={busy}
                   onClick={() => { if (window.confirm(`Dissoudre « ${c.name} » ? La place sera libérée.`)) run('/api/companies', { action: 'delete', id: c.id }, 'Entreprise dissoute.'); }}>

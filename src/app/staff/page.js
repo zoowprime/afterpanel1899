@@ -8,6 +8,7 @@ import StaffPlayer from '@/components/StaffPlayer';
 import StaffList from '@/components/StaffList';
 import StaffCompanies from '@/components/StaffCompanies';
 import { COMPANY_TYPES, companyType } from '@/lib/companies';
+import { bankTotal, loadBank } from '@/lib/bank';
 import { ficheOf, splitDate } from '@/lib/identity';
 
 export default async function Staff({ searchParams }) {
@@ -28,6 +29,7 @@ export default async function Staff({ searchParams }) {
     const { rows: [c] } = await query('SELECT * FROM characters WHERE discord_id = $1', [id]);
     if (u && c) {
       const inv = await loadInventory(c.id);
+      const bankCents = await bankTotal({ query }, c);
       const { rows: owned } = await query('SELECT name, type_key FROM companies WHERE owner_id = $1', [id]);
       const stats = liveStats(c);
       const { rows: hist } = await query(
@@ -48,9 +50,9 @@ export default async function Staff({ searchParams }) {
           ['En jeu', isEnJeu(c) ? `Oui, depuis ${formatDate(c.en_jeu_since)}` : 'Non'],
           ['Faim · soif', `${Math.round(stats.faim)} % · ${Math.round(stats.soif)} %`],
           ['Entreprise', owned.length ? owned.map((o) => `${o.name} (${companyType(o.type_key)?.label ?? o.type_key})`).join(', ') : '—'],
-          ['Liquide · banque', `${money(c.cash_cents)} · ${money(c.bank_cents)}`],
+          ['Liquide · banque', `${money(c.cash_cents)} · ${money(bankCents)}`],
         ],
-        cashCents: c.cash_cents, bankCents: c.bank_cents,
+        cashCents: c.cash_cents, bankCents,
         inventory: inv.items.map((i) => ({ key: i.key, name: i.name, quantity: i.quantity, weight: i.weight, equipped: i.equipped })),
         weight: inv.weight, maxWeight: inv.maxWeight, slots: inv.slots, maxSlots: inv.maxSlots,
         history: hist.map((h) => ({ action: h.action, details: h.details, actor: h.actor, date: formatDate(h.created_at) })),
@@ -76,6 +78,8 @@ export default async function Staff({ searchParams }) {
          LEFT JOIN users u ON u.discord_id = co.owner_id LEFT JOIN users cb ON cb.discord_id = co.created_by
         ORDER BY co.created_at DESC`,
     );
+    const reserves = {};
+    for (const r of rows) if (r.type_key === 'banque') reserves[r.id] = (await loadBank({ query }, r.id)).reserve_cents;
     const counts = {};
     for (const r of rows) counts[r.type_key] = (counts[r.type_key] ?? 0) + 1;
     companies = {
@@ -83,6 +87,7 @@ export default async function Staff({ searchParams }) {
       list: rows.map((r) => ({
         id: r.id, name: r.name, typeLabel: companyType(r.type_key)?.label ?? r.type_key, ownerId: r.owner_id,
         ownerRp: r.prenom ? `${r.prenom} ${r.nom}` : null, ownerUsername: r.username, createdBy: r.creator, date: formatDate(r.created_at),
+        reserve: reserves[r.id] ?? null,
       })),
     };
   }

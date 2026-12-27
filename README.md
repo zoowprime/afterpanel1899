@@ -17,7 +17,8 @@ Tout le serveur **After Story 1899** (Red Dead RP sur PlayStation) dans un seul 
 - **Nouveautés** sur l'accueil : ce qu'on t'a donné ou montré (le certificat s'affiche comme un vrai papier).
 - **Staff** (rôles de `STAFF_ROLE_IDS`) : liste des joueurs, fiche (identité, sacoche, argent, historique), donner / retirer des objets, vider la sacoche, modifier l'argent, remettre faim et soif à 100 %, réinitialiser un personnage. Historique global.
 - **Logs** : chaque action importante part dans le salon de logs du bot, au même format que AfterBot (rouge foncé, « 🖥️ Depuis : Panel RP »).
-- **Métiers, Actions, Télégraphe** : pages prêtes, contenu à venir.
+- **Métiers, Actions, Télégraphe** : entreprises et candidatures, actions RP, courrier entre joueurs.
+- **Banque** : chaque entreprise de type « banque » tient des comptes (dépôts, retraits, virements), des chèques, des prêts, des hypothèques et des coffres privés. Ses espèces sont limitées à la réserve du coffre central, réglable dans Staff > Entreprises. Les règles sont dans `src/lib/bank.js`.
 
 ## Lancer en local (Windows)
 
