@@ -2,7 +2,7 @@
 // Sans accès à la base : utilisable aussi dans les composants du navigateur.
 
 export const money = (cents) =>
-  `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+  `${(cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 
 /** "1 250,50" -> 125050 ; NaN si ce n'est pas un montant. */
 export function toCents(v) {
