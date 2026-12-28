@@ -141,7 +141,7 @@ function MyCompany({ co, m, companies, me, cities, bag, act, work, busy }) {
         ))}
       </div>
 
-      {vue === 'atelier' && <Atelier m={m} stored={co.stored} bag={bag} act={work} busy={busy} />}
+      {vue === 'atelier' && <Atelier m={m} type={co.typeKey} stored={co.stored} bag={bag} act={work} busy={busy} />}
       {vue === 'comptoir' && <Comptoir co={co} m={m} me={me} act={work} busy={busy} />}
       {vue === 'commandes' && <Commandes co={co} m={m} companies={companies} act={work} busy={busy} />}
       {vue === 'caisse' && isLead && <Caisse co={co} m={m} act={work} busy={busy} />}

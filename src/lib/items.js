@@ -59,6 +59,7 @@ const DEFS = {
 
   // Outils
   hache: { name: 'Hache', category: 'Outils', weight: 2.5, description: 'Grande hache de bûcheron pour couper le bois.', ...trade },
+  pioche: { name: 'Pioche', category: 'Outils', weight: 3, description: 'Pioche de mineur. Elle finit toujours par casser.', ...trade },
   marteau: { name: 'Marteau', category: 'Outils', weight: 0.8, description: 'Marteau de charpentier ou de forgeron.', ...trade },
   cisaille: { name: 'Cisaille', category: 'Outils', weight: 0.6, description: 'Grande cisaille pour couper le métal ou le fil.', ...trade },
   kit_crochetage: { name: 'Kit de crochetage', category: 'Outils', weight: 0.1, description: 'Quelques crochets pour ouvrir les serrures qui ne t’appartiennent pas.', ...trade },
@@ -76,6 +77,7 @@ const DEFS = {
   bois: res('Bois transformé', 1.5, 'Planches de bois taillées.'),
   charbon_brut: res('Charbon brut', 1, 'Charbon tout juste sorti de la mine.'),
   charbon: res('Charbon transformé', 0.8, 'Charbon trié, prêt à brûler.'),
+  pepite_or: res('Pépite d’or', 0.05, 'Trouvée au fond de la mine. Mieux vaut ne pas s’en vanter.'),
   fioul_brut: res('Fioul brut', 2, 'Fioul brut, à raffiner.'),
   fioul: res('Fioul transformé', 1.5, 'Baril de fioul raffiné.'),
   kerosene_brut: res('Kérosène brut', 2, 'Kérosène brut, à raffiner.'),

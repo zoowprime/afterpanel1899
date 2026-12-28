@@ -30,12 +30,20 @@ export const QUALITES = [
 //  outil    : facultatif, objet à avoir dans sa sacoche : { key: 'hache', casse: [0.1, 0.04, 0.02] }
 //             casse = chance qu'il se brise, [raté, correct, parfait]
 //  bonus    : facultatif, trouvailles rares : [{ key: 'or', qty: 1, chance: [0, 0.01, 0.03] }]
+//  lieu     : facultatif, poste du décor où la recette se fait (src/components/metier/lieux.js)
 //  fatigue, dureeMin : facultatifs, remplacent les valeurs communes
 export const RECETTES = {
-  charbon: { type: 'miniere', nom: 'Trier le charbon', texte: 'Sépare le bon charbon des cailloux.', in: { charbon_brut: 5 }, out: { charbon: [2, 4, 5] }, gestes: ['jauge'] },
-  acier: { type: 'miniere', nom: 'Fondre l’acier', texte: 'Le four doit rester chaud jusqu’à la coulée.', in: { acier_brut: 4, charbon: 2 }, out: { acier: [1, 3, 4] }, gestes: ['jauge'] },
-  fioul: { type: 'miniere', nom: 'Raffiner le fioul', texte: 'Chauffe doucement, sans mettre le feu.', in: { fioul_brut: 4 }, out: { fioul: [1, 3, 4] }, gestes: ['jauge'] },
-  kerosene: { type: 'miniere', nom: 'Raffiner le kérosène', texte: 'Le plus pur va dans les lampes.', in: { kerosene_brut: 4 }, out: { kerosene: [1, 3, 4] }, gestes: ['jauge'] },
+  // Mine. Un travail à la pioche pèse environ 13 kg : le stockage (150 kg) oblige à trier, fondre et vendre.
+  extraction: {
+    type: 'miniere', lieu: 'galerie', nom: 'Creuser la veine', texte: 'Du charbon, un peu de minerai et, avec beaucoup de chance, de l’or.',
+    in: {}, out: { charbon_brut: [3, 5, 7], acier_brut: [1, 2, 3] }, gestes: ['pioche'], dureeMin: 6,
+    outil: { key: 'pioche', casse: [0.08, 0.03, 0.01] }, bonus: [{ key: 'pepite_or', qty: 1, chance: [0, 0.01, 0.03] }], fatigue: { faim: 3, soif: 4 },
+  },
+  charbon: { type: 'miniere', lieu: 'tri', nom: 'Trier le charbon', texte: 'Sépare le bon charbon des cailloux.', in: { charbon_brut: 5 }, out: { charbon: [2, 4, 5] }, gestes: ['tamis'], dureeMin: 4 },
+  acier: { type: 'miniere', lieu: 'four', nom: 'Fondre l’acier', texte: 'Le four doit rester chaud jusqu’à la coulée.', in: { acier_brut: 4, charbon: 2 }, out: { acier: [1, 3, 4] }, gestes: ['soufflet', 'coulee'], dureeMin: 18, fatigue: { faim: 3, soif: 5 } },
+  pioche: { type: 'miniere', lieu: 'four', nom: 'Forger une pioche', texte: 'Pour remplacer celles qui cassent.', in: { acier: 1, charbon: 1 }, out: { pioche: [0, 1, 1] }, gestes: ['soufflet'], dureeMin: 12 },
+  fioul: { type: 'miniere', lieu: 'four', nom: 'Raffiner le fioul', texte: 'Chauffe doucement, sans mettre le feu.', in: { fioul_brut: 4 }, out: { fioul: [1, 3, 4] }, gestes: ['jauge'] },
+  kerosene: { type: 'miniere', lieu: 'four', nom: 'Raffiner le kérosène', texte: 'Le plus pur va dans les lampes.', in: { kerosene_brut: 4 }, out: { kerosene: [1, 3, 4] }, gestes: ['jauge'] },
   mais: { type: 'agricole', nom: 'Égrener le maïs', texte: 'Détache les grains de l’épi.', in: { mais_brut: 6 }, out: { mais: [3, 5, 6] }, gestes: ['jauge'] },
   tabac: { type: 'agricole', nom: 'Sécher le tabac', texte: 'Pends les feuilles, puis laisse faire le temps.', in: { tabac_brut: 6 }, out: { tabac: [3, 5, 6] }, gestes: ['jauge'], attente: 20 },
   bois: { type: 'armurerie', nom: 'Scier des planches', texte: 'Suis le fil du bois.', in: { bois_brut: 4 }, out: { bois: [2, 3, 4] }, gestes: ['jauge'] },
@@ -54,7 +62,7 @@ export const PRIX = {
   charbon_brut: 10, charbon: 25, acier_brut: 30, acier: 90, bois_brut: 15, bois: 40,
   fioul_brut: 30, fioul: 80, kerosene_brut: 35, kerosene: 90, mais_brut: 5, mais: 15, tabac_brut: 10, tabac: 40,
   conserve: 75, alcool: 150, pommade: 50,
-  hache: 300, marteau: 200, cisaille: 250, lasso: 200, kit_crochetage: 500,
+  pioche: 250, pepite_or: 1200, hache: 300, marteau: 200, cisaille: 250, lasso: 200, kit_crochetage: 500,
   couteau: 150, couteau_chasse: 250, couteau_lancer: 150, machette: 300, hachette: 250, arc: 600, arc_ameliore: 1000,
   revolver_cattleman: 1200, revolver_double_action: 1500, revolver_navy: 1600, revolver_schofield: 1800, revolver_lemat: 2500,
   pistolet_volcanic: 1800, pistolet_mauser: 3000,

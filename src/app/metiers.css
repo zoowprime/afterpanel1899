@@ -11,7 +11,21 @@
 .du { color: var(--red-text); }
 
 /* ---------- Atelier ---------- */
+/* Décor du métier : les postes se choisissent sur l'image. */
+.lieu { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0b0908; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+.lieu::after { content: ''; position: absolute; inset: 0; pointer-events: none; border: 1px solid transparent; border-image: url('/ui/bord-tuile.webp') 60 / 30px / 0 round; }
+.lieu img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lieu-poste { position: absolute; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.lieu-poste::before { content: ''; position: absolute; inset: -8%; background: radial-gradient(ellipse, rgba(255,190,110,.5), transparent 68%); mix-blend-mode: soft-light; opacity: 0; transition: opacity .25s; }
+.lieu-poste:hover::before, .lieu-poste.actif::before { opacity: 1; }
+.lieu-poste span { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 22px 7px; border: 1px solid transparent; border-image: var(--brosse-noire); text-align: center; transition: transform .2s; }
+.lieu-poste:hover span { transform: translateY(-4px); }
+.lieu-poste.actif span { border-image: var(--brosse-rouge); }
+.lieu-poste b { font-family: var(--font-title); font-weight: 400; font-size: 25px; line-height: 1; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; }
+.lieu-poste small { font-size: 16px; line-height: 1.15; color: var(--muted); }
+.lieu-poste.actif small { color: #fff6e6; }
 .recettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 22px; }
+.lieu + .recettes { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 420px)); justify-content: center; }
 .recette { display: flex; flex-direction: column; gap: 12px; }
 .recette h3 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 32px; text-transform: uppercase; letter-spacing: 1px; line-height: 1; }
 .recette p { margin: 0; }
@@ -81,6 +95,10 @@
 .note-client { width: min(520px, 100%); max-height: 100%; overflow: auto; animation: ouvre .28s cubic-bezier(.2,.8,.2,1); }
 
 @media (max-width: 760px) {
+  .lieu { margin: 0 -8px; }
+  .lieu-poste span { padding: 5px 9px 5px; }
+  .lieu-poste b { font-size: 19px; letter-spacing: .5px; }
+  .lieu-poste small { display: none; }
   .tabs.sous { justify-content: flex-start; }
   .tabs.sous .tab { font-size: 19px; padding: 3px 13px 0; }
   .pointeuse .btn { width: 100%; }
