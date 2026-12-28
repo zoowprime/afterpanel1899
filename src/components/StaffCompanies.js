@@ -78,6 +78,19 @@ export default function StaffCompanies({ types, companies, canManage }) {
                 </div>
                 <div className="dim" style={{ fontSize: 14 }}>Créée le {c.date}{c.createdBy ? ` par ${c.createdBy}` : ''}</div>
               </div>
+              {canManage && (
+                <form className="bank-reserve" onSubmit={(e) => {
+                  e.preventDefault();
+                  const cents = toCents(new FormData(e.currentTarget).get('cash'));
+                  run('/api/companies', { action: 'cash_set', id: c.id, cents }, 'Caisse modifiée.');
+                }}>
+                  <div className="field">
+                    <label htmlFor={`cash-${c.id}`}>Caisse ($)</label>
+                    <input key={c.cash} id={`cash-${c.id}`} name="cash" className="input" inputMode="decimal" defaultValue={(c.cash / 100).toFixed(2).replace('.', ',')} />
+                  </div>
+                  <button className="btn" type="submit" disabled={busy}>Régler</button>
+                </form>
+              )}
               {canManage && c.reserve !== null && (
                 <form className="bank-reserve" onSubmit={(e) => {
                   e.preventDefault();

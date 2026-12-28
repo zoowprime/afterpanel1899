@@ -25,7 +25,7 @@ export async function loadCompany(db, id) {
     `SELECT co.*, c.prenom, c.nom FROM companies co LEFT JOIN characters c ON c.discord_id = co.owner_id WHERE co.id = $1`, [id],
   );
   if (!co) return null;
-  const { rows: grades } = await db.query('SELECT id, name, rank FROM company_grades WHERE company_id = $1 ORDER BY rank', [id]);
+  const { rows: grades } = await db.query('SELECT id, name, rank, wage_cents FROM company_grades WHERE company_id = $1 ORDER BY rank', [id]);
   const { rows: members } = await db.query(
     `SELECT m.discord_id, m.grade_id, m.is_co, m.joined_at, c.prenom, c.nom
        FROM company_members m LEFT JOIN characters c ON c.discord_id = m.discord_id
@@ -56,7 +56,7 @@ export function companyView(data, viewerId) {
   if (!role) return base;
   return {
     ...base,
-    grades: grades.map((g) => ({ id: g.id, name: g.name, rank: g.rank })),
+    grades: grades.map((g) => ({ id: g.id, name: g.name, rank: g.rank, wage: g.wage_cents })),
     members: members.map((m) => ({
       id: m.discord_id, name: m.prenom ? `${m.prenom} ${m.nom}` : 'Personnage supprimé',
       gradeId: m.grade_id, grade: m.is_co ? (type?.co ?? 'Co-patron') : gradeName(m.grade_id), isCo: Boolean(m.is_co),

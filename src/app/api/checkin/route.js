@@ -1,6 +1,7 @@
 import { route, ok, fail } from '@/lib/api';
 import { transaction } from '@/lib/db';
 import { addHistory, isEnJeu, lockCharacter, persistStats, rpName } from '@/lib/game';
+import { endShift } from '@/lib/metier';
 import { sendLog } from '@/lib/discord';
 
 // « Je suis en jeu » : start = pointer, confirm = « toujours là », stop = quitter.
@@ -12,6 +13,8 @@ export const POST = route(async ({ user, body }) => {
     const c = await lockCharacter(client, user.discord_id);
     if (!c) return { error: 'Crée d’abord ton personnage.' };
     const wasEnJeu = isEnJeu(c);
+    // Quitter le jeu (ou revenir après en être sorti) termine le service en cours.
+    if (action === 'stop' || !wasEnJeu) await endShift(client, c);
     await persistStats(client, c);
 
     if (action === 'stop') {

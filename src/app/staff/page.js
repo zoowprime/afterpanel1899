@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { loadPlayer } from '@/lib/player';
-import { query } from '@/lib/db';
+import { query, transaction } from '@/lib/db';
 import { avatarUrl, formatDate } from '@/lib/discord';
 import { isEnJeu, liveStats, loadInventory, money } from '@/lib/game';
 import { ITEMS } from '@/lib/items';
@@ -8,6 +8,7 @@ import StaffPlayer from '@/components/StaffPlayer';
 import StaffList from '@/components/StaffList';
 import StaffCompanies from '@/components/StaffCompanies';
 import { COMPANY_TYPES, companyType } from '@/lib/companies';
+import { openTill } from '@/lib/metier';
 import { bankTotal, loadBank } from '@/lib/bank';
 import { ficheOf, splitDate } from '@/lib/identity';
 
@@ -80,6 +81,8 @@ export default async function Staff({ searchParams }) {
     );
     const reserves = {};
     for (const r of rows) if (r.type_key === 'banque') reserves[r.id] = (await loadBank({ query }, r.id)).reserve_cents;
+    const cash = {};
+    for (const r of rows) cash[r.id] = await transaction((client) => openTill(client, r.id));
     const counts = {};
     for (const r of rows) counts[r.type_key] = (counts[r.type_key] ?? 0) + 1;
     companies = {
@@ -87,7 +90,7 @@ export default async function Staff({ searchParams }) {
       list: rows.map((r) => ({
         id: r.id, name: r.name, typeLabel: companyType(r.type_key)?.label ?? r.type_key, ownerId: r.owner_id,
         ownerRp: r.prenom ? `${r.prenom} ${r.nom}` : null, ownerUsername: r.username, createdBy: r.creator, date: formatDate(r.created_at),
-        reserve: reserves[r.id] ?? null,
+        reserve: reserves[r.id] ?? null, cash: cash[r.id],
       })),
     };
   }

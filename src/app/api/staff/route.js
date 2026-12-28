@@ -3,6 +3,7 @@ import { transaction } from '@/lib/db';
 import { getItem } from '@/lib/items';
 import { addHistory, addItem, GameError, lockCharacter, money, notify, persistStats, removeItem, rpName } from '@/lib/game';
 import { bankTotal, forgetCharacter, setBankTotal } from '@/lib/bank';
+import { forgetWork } from '@/lib/metier';
 import { sendLog } from '@/lib/discord';
 
 // Outils staff sur la fiche d'un joueur. Chaque action est notée dans l'historique et les logs.
@@ -64,6 +65,7 @@ export const POST = route(async ({ user, body }) => {
         break;
       }
       case 'reset_character': {
+        await forgetWork(client, c.discord_id);
         await forgetCharacter(client, c, user.discord_id);
         await client.query('DELETE FROM characters WHERE id = $1', [c.id]);
         log = { emoji: '♻️', title: 'Personnage réinitialisé (staff)', fields: [] };

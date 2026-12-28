@@ -3,6 +3,7 @@ import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
 import { BandeauMedecin } from '@/components/AlertesMedecin';
 import StillThere from '@/components/StillThere';
+import NotesClient from '@/components/metier/NotesClient';
 import { loadPlayer } from '@/lib/player';
 import { comaUntil } from '@/lib/game';
 import { query } from '@/lib/db';
@@ -49,6 +50,7 @@ export default async function RootLayout({ children }) {
         )}
         {medic && <BandeauMedecin alerts={alerts} version={alertsVersion(alerts)} />}
         {children}
+        {enJeu && <NotesClient />}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}
       </body>
     </html>

@@ -2,7 +2,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
-/** Envoie une action au serveur, affiche l'erreur éventuelle et rafraîchit la page. */
+/** Envoie une action au serveur, affiche l'erreur éventuelle et rafraîchit la page. run renvoie la réponse, ou false. */
 export function useAction() {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -29,7 +29,7 @@ export function useAction() {
       }
       if (data.message || successMessage) setToast(data.message || successMessage);
       router.refresh();
-      return true;
+      return data;
     } catch {
       setToast('Connexion perdue, réessaie.');
       return false;

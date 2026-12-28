@@ -1,0 +1,18 @@
+{
+  "emoji": "⚒️",
+  "titre": "Au travail !",
+  "accroche": "La cloche sonne, la caisse s'ouvre. Il est temps de gagner ta paie.",
+  "image": "campement",
+  "nouveautes": [
+    { "nom": "Prise de service", "texte": "pointe dans ton entreprise depuis Métiers. Ton temps est compté tant que tu es en jeu." },
+    { "nom": "Caisse et salaires", "texte": "les ventes entrent dans la caisse et le chef fixe un salaire par grade, versé à la fin du service. Caisse vide, pas de paie : le reste est noté comme dû." },
+    { "nom": "Atelier", "texte": "transforme les matières du stockage : charbon, acier, fioul, kérosène, maïs, tabac et bois. Un beau geste donne plus." },
+    { "nom": "Comptoir", "texte": "l'employé prépare une note, le client la reçoit sur son panel et la paie en liquide." },
+    { "nom": "Commandes", "texte": "les entreprises commandent entre elles par télégramme. On paie en signant la livraison." },
+    { "nom": "Fatigue", "texte": "chaque geste donne un peu faim et soif. Trop fatigué, on ne travaille plus : mange et bois !" }
+  ],
+  "ameliorations": [
+    { "nom": "Page Métiers", "texte": "ton entreprise est rangée en onglets : atelier, comptoir, commandes, stockage, caisse et équipe." }
+  ],
+  "corrections": []
+}

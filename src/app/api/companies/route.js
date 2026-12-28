@@ -3,6 +3,7 @@ import { query, transaction } from '@/lib/db';
 import { companyType } from '@/lib/companies';
 import { addHistory, GameError, money, notify, rpName } from '@/lib/game';
 import { MAX_CENTS, refundClients, setReserve } from '@/lib/bank';
+import { closeCompany, isCents, moveCash, openTill } from '@/lib/metier';
 import { sendLog } from '@/lib/discord';
 
 // Création et dissolution d'entreprises : modérateur et plus.
@@ -41,6 +42,7 @@ export const POST = route(async ({ user, body }) => {
       const { rows: [co] } = await client.query('SELECT * FROM companies WHERE id = $1', [id]);
       if (!co) throw new GameError('Entreprise introuvable.');
       if (co.type_key === 'banque') await refundClients(client, id, co.name);
+      await closeCompany(client, id);
       await client.query('DELETE FROM companies WHERE id = $1', [id]);
       const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [co.owner_id]);
       const type = companyType(co.type_key);
@@ -48,6 +50,17 @@ export const POST = route(async ({ user, body }) => {
       return { log: { emoji: '🏚️', title: 'Entreprise dissoute', fields: [
         { name: '🏢 Entreprise', value: `${co.name} (${type?.label ?? co.type_key})` },
         { name: '👔 Ancien patron', value: `<@${co.owner_id}>${c ? ` (${rpName(c)})` : ''}` },
+      ] } };
+    }
+    if (action === 'cash_set') {
+      const { rows: [co] } = await client.query('SELECT id, name FROM companies WHERE id = $1', [int(body.id)]);
+      if (!co) throw new GameError('Entreprise introuvable.');
+      if (!isCents(body.cents)) throw new GameError('Montant invalide.');
+      const before = await openTill(client, co.id);
+      await moveCash(client, co.id, body.cents - before, { kind: 'staff', label: 'Réglé par le staff', actor: user.discord_id });
+      return { log: { emoji: '💰', title: 'Caisse modifiée (staff)', fields: [
+        { name: '🏢 Entreprise', value: co.name },
+        { name: '💵 Caisse', value: `${money(before)} → ${money(body.cents)}` },
       ] } };
     }
     if (action === 'bank_reserve') {
