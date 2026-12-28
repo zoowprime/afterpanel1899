@@ -2,6 +2,7 @@ import { route, ok, str, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
 import { addHistory, addItem, assertNotComa, GameError, isEnJeu, removeItem, rpName } from '@/lib/game';
 import { companyOf, loadCompany, roleIn, sendTelegram, storeItem, unstoreItem } from '@/lib/company';
+import { endShift } from '@/lib/metier';
 import { CITIES } from '@/lib/companies';
 import { ITEMS } from '@/lib/items';
 import { sendLog } from '@/lib/discord';
@@ -129,12 +130,15 @@ export const POST = route(async ({ user, body }) => {
       case 'member_fire': {
         need(member, 'Employé introuvable.');
         need(isBoss || (role === 'co' && !member.is_co), 'Tu n’as pas le droit de renvoyer cette personne.');
+        const { rows: [fired] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [target]);
+        if (fired) await endShift(client, fired);
         await client.query('DELETE FROM company_members WHERE discord_id = $1', [target]);
         await sendTelegram(client, target, fromCompany, `Fin de contrat chez ${co.name}`, 'Tu ne fais plus partie de l’entreprise.');
         return { emoji: '📤', title: 'Employé renvoyé', fields: [{ name: '🏢 Entreprise', value: co.name }, { name: '🎯 Employé', value: `<@${target}>` }] };
       }
       case 'leave': {
         need(role && !isBoss, `${leaderTitle} ne peut pas démissionner : demande au staff.`);
+        await endShift(client, c);
         await client.query('DELETE FROM company_members WHERE discord_id = $1', [me]);
         await sendTelegram(client, co.owner_id, rpName(c), `Démission`, `${rpName(c)} quitte ${co.name}.`);
         await addHistory(client, c.id, me, 'Démission', co.name);

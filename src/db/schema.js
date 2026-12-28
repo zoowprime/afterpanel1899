@@ -292,6 +292,91 @@ CREATE TABLE IF NOT EXISTS map_settings (
   key         TEXT PRIMARY KEY,
   value       TEXT NOT NULL
 );
+
+-- ---------- Métiers : socle commun ----------
+-- Services pointés. wage_cents : salaire par heure au moment du pointage. owed_cents : gagné, paid_cents : déjà versé.
+CREATE TABLE IF NOT EXISTS shifts (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  discord_id  TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  wage_cents  INTEGER NOT NULL DEFAULT 0,
+  started_at  TEXT NOT NULL,
+  ended_at    TEXT,
+  owed_cents  INTEGER NOT NULL DEFAULT 0,
+  paid_cents  INTEGER NOT NULL DEFAULT 0
+);
+CREATE UNIQUE INDEX IF NOT EXISTS shifts_open_idx ON shifts (discord_id) WHERE ended_at IS NULL;
+CREATE INDEX IF NOT EXISTS shifts_company_idx ON shifts (company_id, ended_at);
+
+-- Livre de caisse : chaque mouvement, avec ce qu'il reste après.
+CREATE TABLE IF NOT EXISTS company_ops (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  kind         TEXT NOT NULL,
+  label        TEXT NOT NULL,
+  amount_cents INTEGER NOT NULL,
+  cash_after   INTEGER NOT NULL,
+  actor_id     TEXT,
+  created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
+);
+CREATE INDEX IF NOT EXISTS company_ops_idx ON company_ops (company_id, id DESC);
+
+-- Tarifs fixés par la direction.
+CREATE TABLE IF NOT EXISTS company_prices (
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  item_key    TEXT NOT NULL,
+  price_cents INTEGER NOT NULL CHECK (price_cents >= 0),
+  PRIMARY KEY (company_id, item_key)
+);
+
+-- Atelier. status : open (geste en cours), waiting (sèche, pousse, vieillit), done, cancelled.
+-- inputs et outputs en JSON : { "charbon_brut": 5 }.
+CREATE TABLE IF NOT EXISTS workshop_jobs (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  discord_id  TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  recipe_key  TEXT NOT NULL,
+  inputs      TEXT NOT NULL,
+  outputs     TEXT,
+  quality     TEXT,
+  status      TEXT NOT NULL DEFAULT 'open',
+  started_at  TEXT NOT NULL,
+  ready_at    TEXT,
+  ended_at    TEXT
+);
+CREATE INDEX IF NOT EXISTS workshop_jobs_idx ON workshop_jobs (company_id, status);
+
+-- Notes du comptoir. status : pending, paid, refused, cancelled.
+-- lines en JSON : [{ key ou label, qty, cents }] (cents = prix d'une unité).
+CREATE TABLE IF NOT EXISTS bills (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id  INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  seller_id   TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  client_id   TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  lines       TEXT NOT NULL,
+  total_cents INTEGER NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  created_at  TEXT NOT NULL,
+  decided_at  TEXT
+);
+CREATE INDEX IF NOT EXISTS bills_client_idx ON bills (client_id, status);
+CREATE INDEX IF NOT EXISTS bills_company_idx ON bills (company_id, id DESC);
+
+-- Commandes entre entreprises. status : pending, accepted, shipped (en route), received, refused, cancelled, returned.
+CREATE TABLE IF NOT EXISTS company_orders (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  buyer_id    INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  seller_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  lines       TEXT NOT NULL,
+  total_cents INTEGER NOT NULL,
+  note        TEXT,
+  status      TEXT NOT NULL DEFAULT 'pending',
+  created_by  TEXT,
+  created_at  TEXT NOT NULL,
+  updated_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS company_orders_buyer_idx ON company_orders (buyer_id, status);
+CREATE INDEX IF NOT EXISTS company_orders_seller_idx ON company_orders (seller_id, status);
 `;
 
 // Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).
@@ -304,5 +389,8 @@ export const MIGRATIONS = [
   'ALTER TABLE characters ADD COLUMN coma_reason TEXT',
   'ALTER TABLE characters ADD COLUMN coma_by TEXT',
   'ALTER TABLE characters ADD COLUMN telegram_number TEXT',
+  // Caisse : NULL tant qu'elle n'a pas reçu sa mise de départ (voir openTill dans src/lib/metier.js).
+  'ALTER TABLE companies ADD COLUMN cash_cents INTEGER',
+  'ALTER TABLE company_grades ADD COLUMN wage_cents INTEGER NOT NULL DEFAULT 0',
   'CREATE UNIQUE INDEX IF NOT EXISTS characters_telegram_idx ON characters (telegram_number)',
 ];

@@ -1,0 +1,95 @@
+/* Métiers : pointeuse, atelier, comptoir, commandes, caisse. */
+.tabs.sous .tab { font-size: 20px; padding: 3px 16px 0; min-height: 42px; }
+
+/* ---------- Pointeuse ---------- */
+.pointeuse { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-top: 18px; border-top: 2px solid rgba(236,229,214,.2); }
+.pointeuse-etat { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+.pointeuse-etat b { display: block; font-family: var(--font-title); font-weight: 400; font-size: 28px; text-transform: uppercase; letter-spacing: 1px; line-height: 1; }
+.pointeuse-etat small { color: var(--muted); font-size: 17px; }
+.pointeuse.active .pointage-point { background: var(--red-bright); box-shadow: 0 0 0 4px rgba(207,39,30,.25); }
+.pointeuse-equipe { flex-basis: 100%; margin: 0; color: var(--dim); }
+.du { color: var(--red-text); }
+
+/* ---------- Atelier ---------- */
+.recettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 22px; }
+.recette { display: flex; flex-direction: column; gap: 12px; }
+.recette h3 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: 32px; text-transform: uppercase; letter-spacing: 1px; line-height: 1; }
+.recette p { margin: 0; }
+.recette-flux { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.recette-flux > div { display: flex; flex-direction: column; gap: 8px; }
+.recette-pied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; }
+.recette-pied .dim { font-size: 16px; }
+.matiere { display: flex; align-items: center; gap: 10px; line-height: 1.1; }
+.matiere img { width: 44px; height: 44px; padding: 5px; object-fit: contain; background: url('/ui/case.webp') center / 100% 100%; flex: none; }
+.matiere small { display: block; color: var(--muted); font-size: 16px; }
+.manque, .matiere.manque small { color: var(--red-text); }
+.rappel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+.travail { width: min(720px, 100%); }
+.travail-fin { display: flex; flex-direction: column; align-items: center; gap: 14px; margin: 0; padding: 14px 0; text-align: center; }
+.travail-fin p { margin: 0; }
+.travail-produit { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; text-align: left; }
+.qualite { font-family: var(--font-title); font-weight: 400; font-size: 72px; line-height: .95; text-transform: uppercase; animation: tampon .4s cubic-bezier(.2,.9,.3,1) both; }
+.qualite.rate { color: var(--red-bright); }
+.qualite.parfait { color: #e8cf8f; }
+.jauge { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 6px 0; text-align: center; }
+.jauge p { margin: 0; }
+.jauge-barre { position: relative; width: 100%; height: 74px; background: rgba(6,5,4,.8); border: 1px solid transparent; border-image: var(--cadre-sombre); cursor: pointer; touch-action: manipulation; }
+.jauge-zone { position: absolute; top: 5px; bottom: 5px; background: rgba(236,229,214,.85); }
+.jauge-repere { position: absolute; top: -9px; bottom: -9px; left: 0; width: 8px; margin-left: -4px; background: var(--red-bright); box-shadow: 0 0 0 2px #0b0908; }
+.jauge-tours { display: flex; gap: 14px; }
+.jauge-tours i { width: 16px; height: 16px; transform: rotate(45deg); background: rgba(236,229,214,.16); }
+.jauge-tours .bon { background: #e8cf8f; }
+.jauge-tours .moyen { background: var(--muted); }
+.jauge-tours .faux { background: var(--red); }
+
+/* ---------- Notes, bons de commande, livre ---------- */
+.lignes { display: flex; flex-direction: column; gap: 14px; }
+.ligne { display: flex; align-items: flex-end; gap: 10px; }
+.ligne-objet { flex: 1; min-width: 0; }
+.ligne-petit { flex: 0 0 104px; }
+.ligne-boutons { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ligne-total { margin-left: auto; font-family: var(--font-title); font-weight: 400; font-size: 26px; letter-spacing: .5px; }
+.bons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 20px; align-items: start; }
+.bon, .livre { font-family: var(--font-paper); font-size: 19px; }
+.bon-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink-red); }
+.bon-top span { font-family: var(--font-title); font-size: 27px; line-height: 1; text-transform: uppercase; color: var(--ink-red); overflow-wrap: anywhere; }
+.bon-top small { white-space: nowrap; font-size: 17px; }
+.bon-date { margin-top: 6px; font-style: italic; font-size: 17px; }
+.bon table, .livre table { width: 100%; margin-top: 8px; border-collapse: collapse; }
+.bon td, .bon th { padding: 5px 0; border-bottom: 1px dotted rgba(42,26,16,.45); text-align: left; font-weight: 400; }
+.bon td:last-child { text-align: right; white-space: nowrap; }
+.bon tfoot th, .bon tfoot td { border: 0; padding-top: 9px; font-size: 24px; }
+.bon-note { margin: 8px 0 0; font-style: italic; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bon-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.bon-actions > span { margin-right: auto; font-style: italic; }
+.bon-actions .btn { color: #fff6e6; }
+.bon-tampon { position: absolute; right: 26px; bottom: 44px; padding: 5px 12px 2px; border: 3px solid; color: rgba(140,24,14,.72); font-family: var(--font-title); font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 1.5px; transform: rotate(-9deg); pointer-events: none; }
+.livre th { font-weight: 400; font-style: italic; }
+.livre td, .livre th { padding: 6px 8px; border-bottom: 1px solid rgba(42,26,16,.25); text-align: left; }
+.livre .num { text-align: right; white-space: nowrap; }
+
+.caisse-total { font-family: var(--font-title); font-size: 60px; line-height: 1; }
+.montant { display: flex; align-items: flex-end; gap: 10px; }
+.montant .field { flex: 1; min-width: 0; }
+.montant .btn { min-width: 116px; }
+.tarif-ajout { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+/* ---------- Note reçue par le client ---------- */
+.note-ruban { position: fixed; left: 50%; bottom: 26px; z-index: 45; transform: translateX(-50%); display: flex; align-items: center; gap: 18px; width: max-content; max-width: calc(100% - 28px); padding: 13px 22px; color: var(--ink); text-align: left; cursor: pointer; background: none; border: 1px solid transparent; border-image: url('/ui/papier-bord.webp') 40 fill / 20px / 5px round; filter: drop-shadow(0 8px 18px rgba(0,0,0,.7)); animation: toast .35s cubic-bezier(.2,.8,.2,1); }
+.note-ruban strong { font-family: var(--font-title); font-weight: 400; font-size: 22px; text-transform: uppercase; color: var(--ink-red); }
+.note-client { width: min(520px, 100%); max-height: 100%; overflow: auto; animation: ouvre .28s cubic-bezier(.2,.8,.2,1); }
+
+@media (max-width: 760px) {
+  .tabs.sous { justify-content: flex-start; }
+  .tabs.sous .tab { font-size: 19px; padding: 3px 13px 0; }
+  .pointeuse .btn { width: 100%; }
+  .ligne { flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .ligne-objet { flex: 1 0 100%; }
+  .ligne-petit { flex: 1; }
+  .ligne-total { margin-left: 0; flex-basis: 100%; }
+  .tarif-ajout { grid-template-columns: 1fr; }
+  .note-ruban { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .note-client { padding: 0 12px calc(20px + env(safe-area-inset-bottom)); }
+  .jauge-barre { height: 92px; }
+}

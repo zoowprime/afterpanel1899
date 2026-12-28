@@ -2,15 +2,22 @@
 import { useState } from 'react';
 import { useAction } from './useAction';
 import Icon from './Icon';
+import '@/app/metiers.css';
+import Pointeuse from './metier/Pointeuse';
+import Atelier from './metier/Atelier';
+import Comptoir from './metier/Comptoir';
+import Commandes from './metier/Commandes';
+import Caisse from './metier/Caisse';
 
 const kg = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export default function Metiers({ me, mine, companies, pending, employed, cities, bag }) {
+export default function Metiers({ me, mine, metier, companies, pending, employed, cities, bag }) {
   const { run, busy, toastEl } = useAction();
   const [tab, setTab] = useState(mine ? 'mine' : 'ville');
   const [open, setOpen] = useState(null);
   const shown = companies.find((c) => c.id === open);
   const act = (action, extra = {}, msg) => run('/api/company', { action, company: mine?.id, ...extra }, msg);
+  const work = (action, extra = {}) => run('/api/metier', { action, company: mine?.id, ...extra });
 
   return (
     <div className="stack" style={{ gap: 20 }}>
@@ -19,7 +26,7 @@ export default function Metiers({ me, mine, companies, pending, employed, cities
         <button type="button" role="tab" aria-selected={tab === 'ville'} className={`tab${tab === 'ville' ? ' active' : ''}`} onClick={() => setTab('ville')}>Entreprises de la ville · {companies.length}</button>
       </div>
 
-      {tab === 'mine' && (mine ? <MyCompany co={mine} me={me} cities={cities} bag={bag} act={act} busy={busy} /> : (
+      {tab === 'mine' && (mine ? <MyCompany co={mine} m={metier} companies={companies} me={me} cities={cities} bag={bag} act={act} work={work} busy={busy} /> : (
         <section className="card" style={{ textAlign: 'center', borderStyle: 'dashed' }}>
           <div className="h2">Tu n’as pas d’emploi</div>
           <p className="muted" style={{ margin: '8px 0 14px' }}>Regarde les entreprises de la ville : celles qui sont ouvertes recrutent.</p>
@@ -94,13 +101,23 @@ function CompanyModal({ c, onClose, busy, canApply, pending, employed, isMine, o
   );
 }
 
-function MyCompany({ co, me, cities, bag, act, busy }) {
+function MyCompany({ co, m, companies, me, cities, bag, act, work, busy }) {
   const isBoss = co.role === 'boss';
   const isLead = co.role === 'boss' || co.role === 'co';
   const [cfg, setCfg] = useState({ city: co.city, description: co.description, isOpen: co.isOpen });
   const [newGrade, setNewGrade] = useState('');
   const [names, setNames] = useState({});
   const [dep, setDep] = useState({ key: bag[0]?.key ?? '', qty: 1 });
+  const todo = m.orders.filter((o) => (o.out ? o.status === 'shipped' : o.status === 'pending' || o.status === 'accepted')).length;
+  const VUES = [
+    ...(m.recettes.length ? [['atelier', 'Atelier']] : []),
+    ['comptoir', 'Comptoir'],
+    ['commandes', `Commandes${todo ? ` · ${todo}` : ''}`],
+    ['stockage', 'Stockage'],
+    ...(isLead ? [['caisse', 'Caisse']] : []),
+    ['equipe', 'Équipe'],
+  ];
+  const [vue, setVue] = useState(VUES[0][0]);
   const myTitle = isBoss ? co.leaderTitle : co.members.find((m) => m.id === me)?.grade;
 
   return (
@@ -114,33 +131,22 @@ function MyCompany({ co, me, cities, bag, act, busy }) {
           </div>
           <span className={`badge big ${co.isOpen ? 'open' : 'closed'}`}>{co.isOpen ? 'Ouverte' : 'Fermée'}</span>
         </div>
-        {isLead && (
-          <form className="stack company-form" onSubmit={(e) => { e.preventDefault(); act('config', cfg, 'Enregistré.'); }}>
-            <div className="h2">Réglages</div>
-            <div className="form-grid">
-              <div className="field">
-                <label htmlFor="cfg-city">Ville</label>
-                <select id="cfg-city" className="input" value={cfg.city} onChange={(e) => setCfg({ ...cfg, city: e.target.value })}>
-                  <option value="">Choisir…</option>
-                  {cities.map((v) => <option key={v} value={v}>{v}</option>)}
-                </select>
-              </div>
-              <label className="toggle">
-                <input type="checkbox" checked={cfg.isOpen} onChange={(e) => setCfg({ ...cfg, isOpen: e.target.checked })} />
-                <span className="toggle-track" aria-hidden="true"><span /></span>
-                <span>{cfg.isOpen ? 'Ouverte : on peut postuler' : 'Fermée : personne ne peut postuler'}</span>
-              </label>
-            </div>
-            <div className="field">
-              <label htmlFor="cfg-desc">Ce que fait l’entreprise</label>
-              <textarea id="cfg-desc" className="input" rows={3} maxLength={600} value={cfg.description} onChange={(e) => setCfg({ ...cfg, description: e.target.value })} />
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button type="submit" className="btn primary" disabled={busy}>Enregistrer</button></div>
-          </form>
-        )}
+        <Pointeuse m={m} act={work} busy={busy} />
         {!isLead && co.description && <p className="muted" style={{ margin: 0 }}>{co.description}</p>}
       </section>
 
+      <div className="tabs sous" role="tablist">
+        {VUES.map(([k, label]) => (
+          <button key={k} type="button" role="tab" aria-selected={vue === k} className={`tab${vue === k ? ' active' : ''}`} onClick={() => setVue(k)}>{label}</button>
+        ))}
+      </div>
+
+      {vue === 'atelier' && <Atelier m={m} stored={co.stored} bag={bag} act={work} busy={busy} />}
+      {vue === 'comptoir' && <Comptoir co={co} m={m} me={me} act={work} busy={busy} />}
+      {vue === 'commandes' && <Commandes co={co} m={m} companies={companies} act={work} busy={busy} />}
+      {vue === 'caisse' && isLead && <Caisse co={co} m={m} act={work} busy={busy} />}
+
+      {vue === 'equipe' && <>
       <div className="row">
         <section className="card stack" style={{ flex: '3 1 420px' }} aria-label="Employés">
           <div className="h2">Employés · {co.members.length} / {co.maxEmployees}</div>
@@ -204,8 +210,33 @@ function MyCompany({ co, me, cities, bag, act, busy }) {
           <p className="dim" style={{ margin: 0, fontSize: 14 }}>Du plus haut au plus bas. Les nouveaux employés arrivent au grade le plus bas.</p>
         </section>
       </div>
+      {isLead && (
+        <form className="card stack" onSubmit={(e) => { e.preventDefault(); act('config', cfg, 'Enregistré.'); }}>
+          <div className="h2">Réglages</div>
+          <div className="form-grid">
+            <div className="field">
+              <label htmlFor="cfg-city">Ville</label>
+              <select id="cfg-city" className="input" value={cfg.city} onChange={(e) => setCfg({ ...cfg, city: e.target.value })}>
+                <option value="">Choisir…</option>
+                {cities.map((v) => <option key={v} value={v}>{v}</option>)}
+              </select>
+            </div>
+            <label className="toggle">
+              <input type="checkbox" checked={cfg.isOpen} onChange={(e) => setCfg({ ...cfg, isOpen: e.target.checked })} />
+              <span className="toggle-track" aria-hidden="true"><span /></span>
+              <span>{cfg.isOpen ? 'Ouverte : on peut postuler' : 'Fermée : personne ne peut postuler'}</span>
+            </label>
+          </div>
+          <div className="field">
+            <label htmlFor="cfg-desc">Ce que fait l’entreprise</label>
+            <textarea id="cfg-desc" className="input" rows={3} maxLength={600} value={cfg.description} onChange={(e) => setCfg({ ...cfg, description: e.target.value })} />
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}><button type="submit" className="btn primary" disabled={busy}>Enregistrer</button></div>
+        </form>
+      )}
+      </>}
 
-      <section className="card stack" aria-label="Stockage">
+      {vue === 'stockage' && <section className="card stack" aria-label="Stockage">
         <div className="h2">Stockage · {kg(co.storageWeight)} / {kg(co.storageMax)} kg</div>
         <div className="bar"><div style={{ width: `${Math.min(100, (co.storageWeight / co.storageMax) * 100)}%` }} /></div>
         {co.stored.length === 0 ? <p className="dim" style={{ margin: 0 }}>Le stockage est vide.</p> : (
@@ -235,7 +266,7 @@ function MyCompany({ co, me, cities, bag, act, busy }) {
           </div>
           <button type="submit" className="btn primary" disabled={busy || !dep.key}>Déposer</button>
         </form>
-      </section>
+      </section>}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import './globals.css';
 import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
 import StillThere from '@/components/StillThere';
+import NotesClient from '@/components/metier/NotesClient';
 import { loadPlayer } from '@/lib/player';
 import { comaUntil } from '@/lib/game';
 
@@ -43,6 +44,7 @@ export default async function RootLayout({ children }) {
           </div>
         )}
         {children}
+        {enJeu && <NotesClient />}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}
       </body>
     </html>
