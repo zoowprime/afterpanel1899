@@ -64,7 +64,7 @@
 .bon-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .bon-actions > span { margin-right: auto; font-style: italic; }
 .bon-actions .btn { color: #fff6e6; }
-.bon-tampon { position: absolute; right: 26px; bottom: 44px; padding: 5px 12px 2px; border: 3px solid; color: rgba(140,24,14,.72); font-family: var(--font-title); font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 1.5px; transform: rotate(-9deg); pointer-events: none; }
+.bon-tampon { position: absolute; left: 50%; bottom: 30px; margin-left: -52px; padding: 5px 12px 2px; border: 3px solid; color: rgba(140,24,14,.72); font-family: var(--font-title); font-size: 28px; line-height: 1; text-transform: uppercase; letter-spacing: 1.5px; transform: rotate(-9deg); pointer-events: none; }
 .livre th { font-weight: 400; font-style: italic; }
 .livre td, .livre th { padding: 6px 8px; border-bottom: 1px solid rgba(42,26,16,.25); text-align: left; }
 .livre .num { text-align: right; white-space: nowrap; }
@@ -92,4 +92,6 @@
   .note-ruban { bottom: calc(84px + env(safe-area-inset-bottom)); }
   .note-client { padding: 0 12px calc(20px + env(safe-area-inset-bottom)); }
   .jauge-barre { height: 92px; }
+  .livre tr > :first-child { display: none; }
+  .livre td, .livre th { padding: 6px 4px; }
 }

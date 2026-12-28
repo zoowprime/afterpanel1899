@@ -22,6 +22,9 @@ export const POST = route(async ({ user, body }) => {
   const me = user.discord_id;
   const { action } = body;
 
+  // À part : si l'action est refusée ensuite, le ménage reste fait.
+  if (body.company !== undefined) await transaction((client) => sweep(client, int(body.company)));
+
   const out = await transaction(async (client) => {
     const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [me]);
     need(c, 'Crée d’abord ton personnage.');
@@ -34,7 +37,6 @@ export const POST = route(async ({ user, body }) => {
     const { co, members } = data;
     const role = roleIn(co, members, me);
     need(role, 'Tu ne fais pas partie de cette entreprise.');
-    await sweep(client, co.id);
     const shift = await openShift(client, me);
     const x = {
       client, c, me, body, data, co, role, shift,
@@ -117,15 +119,13 @@ const ACTIONS = {
   },
 
   // ---------- Atelier ----------
-  async job_start({ client, c, me, co, body, onDuty }) {
+  async job_start({ client, c, me, co, data, body, onDuty }) {
     onDuty();
     const r = getRecette(body.recette);
     need(r && r.type === co.type_key, 'Recette inconnue ici.');
     const { rows: [mine] } = await client.query("SELECT id FROM workshop_jobs WHERE discord_id = $1 AND status = 'open'", [me]);
     need(!mine, 'Finis d’abord le travail en cours.');
-    // Relu après le ménage : des matières ont pu revenir au stockage.
-    const { storageWeight } = await loadCompany(client, co.id);
-    need(r.attente || fitsAfter(storageWeight, r), 'Le stockage est trop plein pour ranger le produit.');
+    need(r.attente || fitsAfter(data.storageWeight, r), 'Le stockage est trop plein pour ranger le produit.');
     if (r.outil) {
       const { rows: [tool] } = await client.query('SELECT 1 FROM inventory_items WHERE character_id = $1 AND item_key = $2', [c.id, r.outil.key]);
       need(tool, `Il te faut un outil dans ta sacoche : ${ITEMS[r.outil.key].name}.`);
