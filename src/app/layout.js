@@ -1,9 +1,12 @@
 import './globals.css';
 import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
+import { BandeauMedecin } from '@/components/AlertesMedecin';
 import StillThere from '@/components/StillThere';
 import { loadPlayer } from '@/lib/player';
 import { comaUntil } from '@/lib/game';
+import { query } from '@/lib/db';
+import { alertsVersion, isMedic, loadAlerts } from '@/lib/medecin';
 
 export const metadata = {
   title: 'After Story 1899 · Panel RP',
@@ -22,6 +25,8 @@ export const dynamic = 'force-dynamic';
 
 export default async function RootLayout({ children }) {
   const { user, character, enJeu } = await loadPlayer('none');
+  const medic = enJeu && !comaUntil(character) && await isMedic({ query }, user.discord_id);
+  const alerts = medic ? await loadAlerts({ query }, user.discord_id) : [];
   return (
     <html lang="fr">
       <head>
@@ -42,6 +47,7 @@ export default async function RootLayout({ children }) {
             {character.coma_reason ? ` : ${character.coma_reason}` : ''}.
           </div>
         )}
+        {medic && <BandeauMedecin alerts={alerts} version={alertsVersion(alerts)} />}
         {children}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}
       </body>

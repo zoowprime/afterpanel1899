@@ -1,8 +1,10 @@
 'use client';
 import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, companyIcon, DEFAULT_MAP, describePoint, inOutline, isPrinted, MAP_ICONS } from '@/lib/carte';
+import { CATEGORIES, describePoint, inOutline, isPrinted, MAP_ICONS } from '@/lib/carte';
+import { addBackground, alertElement, iconOf, mapGeometry, markerElement } from './carteLeaflet';
 import { CarteFond, LieuForm, NomForm, PointForm } from './CarteForms';
 import Icon from './Icon';
 import MapIcon from './MapIcon';
@@ -10,37 +12,10 @@ import { useAction } from './useAction';
 
 const API = '/api/carte';
 
-const iconOf = (p) => (p.kind === 'entreprise' ? companyIcon(p.typeKey) : p.kind === 'lieu' ? p.icon : p.kind);
 const catOf = (p) => MAP_ICONS[iconOf(p)]?.cat ?? null;
 const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-/** Élément HTML d'un marqueur. Les noms passent par textContent : aucun code ne peut s'y glisser. */
-function markerElement(p, isPin, printed) {
-  const el = document.createElement('div');
-  if (p.kind === 'comte' || p.kind === 'ville') {
-    el.className = `carte-nom ${p.kind}${printed ? ' imprime' : ''}`;
-    if (p.kind === 'ville') el.appendChild(document.createElement('i'));
-    const s = document.createElement('span');
-    s.textContent = p.name;
-    el.appendChild(s);
-    return el;
-  }
-  el.className = `carte-pion ${isPin ? `pin ${p.kind}` : p.kind}${p.isOpen === false ? ' ferme' : ''}`;
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const path = document.createElementNS(NS, 'path');
-  path.setAttribute('d', (MAP_ICONS[iconOf(p)] ?? MAP_ICONS.croix).d);
-  svg.appendChild(path);
-  const rond = document.createElement('b');
-  rond.appendChild(svg);
-  const nom = document.createElement('span');
-  nom.textContent = p.name ?? p.label;
-  el.append(rond, nom);
-  return el;
-}
-
-export default function Carte({ places, pins, companies, fond, enJeu, isStaff, isModerator }) {
+export default function Carte({ places, pins, alerts, companies, fond, enJeu, isStaff, isModerator }) {
   const { run, busy, toastEl, setToast } = useAction();
   const box = useRef(null);
   const frame = useRef(null);
@@ -54,13 +29,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
   const [moving, setMoving] = useState(false); // le staff déplace les icônes et les noms
   const [tools, setTools] = useState(false);
 
-  const size = fond ?? DEFAULT_MAP;
-  const width = size.units ?? 512; // en unités Leaflet ; la hauteur suit l'image
-  const height = (width * size.height) / size.width;
-  const pos = useCallback((x, y) => [-y * height, x * width], [width, height]);
-  const fromLatLng = useCallback((ll) => ({
-    x: Math.min(1, Math.max(0, ll.lng / width)), y: Math.min(1, Math.max(0, -ll.lat / height)),
-  }), [width, height]);
+  const { size, width, height, pos, fromLatLng } = useMemo(() => mapGeometry(fond), [fond]);
 
   const counties = useMemo(() => places.filter((p) => p.kind === 'comte'), [places]);
   const zone = counties.find((c) => inOutline(c.outline, center.x, center.y)) ?? null;
@@ -77,7 +46,9 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
     };
     fit();
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    const ro = new ResizeObserver(fit); // un bandeau (coma, médecins) peut arriver ou partir au-dessus de la carte
+    ro.observe(document.body);
+    return () => { window.removeEventListener('resize', fit); ro.disconnect(); };
   }, []);
 
   // ---------- Création de la carte ----------
@@ -91,11 +62,7 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
         crs: L.CRS.Simple, zoomControl: false, attributionControl: false, zoomSnap: 0.25, zoomDelta: 0.5, wheelPxPerZoomLevel: 110,
         maxZoom: 6, maxBounds: bounds.pad(0.35), maxBoundsViscosity: 0.8,
       });
-      if (fond) L.imageOverlay(`${API}/fond?v=${fond.version}`, bounds).addTo(map);
-      else {
-        // Tuiles de 512 px affichées en 256 : la carte reste nette sur les écrans haute définition.
-        L.tileLayer('/carte/{z}/{x}/{y}.webp', { tileSize: 256, zoomOffset: 1, minNativeZoom: -1, maxNativeZoom: 5, minZoom: -4, maxZoom: 6, bounds, noWrap: true, keepBuffer: 4 }).addTo(map);
-      }
+      addBackground(L, map, fond, bounds);
       const limits = () => {
         map.invalidateSize({ animate: false });
         map.setMinZoom(-4);
@@ -174,6 +141,33 @@ export default function Carte({ places, pins, companies, fond, enJeu, isStaff, i
     pins.forEach((p) => add(p, true));
     return () => group.remove();
   }, [ctx, places, pins, filter, moving, isStaff, fond, pos, fromLatLng, run]);
+
+  // ---------- Interventions du médecin : un clic sur l'icône verte la termine ----------
+  useEffect(() => {
+    if (!ctx) return undefined;
+    const { L, map } = ctx;
+    const group = L.layerGroup().addTo(map);
+    for (const a of alerts) {
+      const m = L.marker(pos(a.x, a.y), {
+        icon: L.divIcon({ className: 'carte-ancre', html: alertElement(a.name), iconSize: [0, 0] }),
+        title: 'Clique quand l’intervention est effectuée', alt: `Intervention : ${a.name}`, zIndexOffset: 3000,
+      }).addTo(group);
+      m.on('click', () => run('/api/medecin', { action: 'done', id: a.id }, 'Intervention effectuée.').then((good) => { if (good) m.remove(); }));
+    }
+    return () => group.remove();
+  }, [ctx, alerts, pos, run]);
+
+  // « Voir sur la carte » : /carte?intervention=12 amène la vue sur le blessé.
+  const wanted = Number(useSearchParams().get('intervention'));
+  useEffect(() => {
+    const a = ctx && alerts.find((x) => x.id === wanted);
+    if (!a) return;
+    const zoom = Math.max(ctx.map.getZoom(), 2.5);
+    // Un peu au-dessus du centre, pour que le viseur ne cache pas l'icône.
+    const target = ctx.map.project(pos(a.x, a.y), zoom).add([0, 95]);
+    ctx.map.flyTo(ctx.map.unproject(target, zoom), zoom, { duration: 0.8 });
+    window.history.replaceState(null, '', '/carte'); // le même bouton doit pouvoir resservir
+  }, [ctx, alerts, wanted, pos]);
 
   // ---------- Clic sur la carte : centre le viseur, ou ajoute un point au tracé ----------
   const tracing = mode?.type === 'trace';

@@ -2,6 +2,7 @@ import '../carte.css';
 import Carte from '@/components/Carte';
 import { loadPlayer } from '@/lib/player';
 import { transaction } from '@/lib/db';
+import { isMedic, loadAlerts } from '@/lib/medecin';
 import { getSetting, loadPins, loadPlaces, placeableCompanies, seedMap } from '@/lib/map';
 
 // La carte reste ouverte même hors jeu ; seul l'envoi d'un point demande d'être en jeu.
@@ -13,6 +14,7 @@ export default async function CartePage() {
       places: await loadPlaces(client),
       pins: await loadPins(client, user.discord_id),
       companies: await placeableCompanies(client, user),
+      alerts: await isMedic(client, user.discord_id) ? (await loadAlerts(client, user.discord_id)).filter((a) => a.state === 'mine') : [],
       fond: await getSetting(client, 'fond'),
     };
   });
