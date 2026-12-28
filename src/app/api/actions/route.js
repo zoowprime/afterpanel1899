@@ -2,6 +2,9 @@ import { route, ok, fail, str } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
 import { addHistory, assertNotComa, COMA_MINUTES, comaUntil, GameError, isEnJeu, notify, rpName } from '@/lib/game';
 import { sendLog } from '@/lib/discord';
+import { describePoint, isPos } from '@/lib/carte';
+import { loadPlaces } from '@/lib/map';
+import { cancelAlerts, countMedics, createAlert } from '@/lib/medecin';
 
 const ACTION_SECONDS = 120; // une action joueur reste visible 2 minutes
 
@@ -36,7 +39,10 @@ export const POST = route(async ({ user, body }) => {
     const target = String(body.target ?? '');
     const { rows: [t] } = await query('SELECT * FROM characters WHERE discord_id = $1', [target]);
     if (!t) return fail('Joueur introuvable.');
-    await query('UPDATE characters SET coma_until = NULL WHERE discord_id = $1', [target]);
+    await transaction(async (client) => {
+      await client.query('UPDATE characters SET coma_until = NULL WHERE id = $1', [t.id]);
+      await cancelAlerts(client, t.id);
+    });
     await sendLog({ emoji: '💊', title: 'Coma levé par le staff', user: { discord_id: target, username: rpName(t) }, rpIdentity: rpName(t), by: user });
     return ok();
   }
@@ -63,20 +69,26 @@ export const POST = route(async ({ user, body }) => {
       const target = String(body.target ?? '');
       const reason = str(body.reason, 200);
       if (!reason) throw new GameError('Indique la raison du coma.');
+      const { x, y } = body;
+      if (!isPos(x) || !isPos(y)) throw new GameError('Pose le lieu du coma sur la carte.');
       const { rows: [t] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [target]);
       if (!t) throw new GameError('Ce joueur n’a pas de personnage.');
       if (!isEnJeu(t)) throw new GameError(`${rpName(t)} n’est pas en jeu.`);
       if (comaUntil(t)) throw new GameError(`${rpName(t)} est déjà dans le coma.`);
       const until = new Date(Date.now() + COMA_MINUTES * 60000).toISOString();
       await client.query('UPDATE characters SET coma_until = $2, coma_reason = $3, coma_by = $4 WHERE id = $1', [t.id, until, reason, me]);
-      await addHistory(client, t.id, me, 'Coma', `${reason} (par ${rpName(c)}, ${COMA_MINUTES} min)`);
+      const place = describePoint(await loadPlaces(client), x, y);
+      await createAlert(client, t, { x, y, place, reason, until, by: me });
+      await addHistory(client, t.id, me, 'Coma', `${reason} (${place}, par ${rpName(c)}, ${COMA_MINUTES} min)`);
       if (t.discord_id !== me) await notify(client, t.discord_id, 'coma', `Ton personnage est dans le coma (${COMA_MINUTES} min) : ${reason}`);
-      return { emoji: '💀', title: 'Coma', fields: [
-        { name: '🎯 Joueur', value: `<@${t.discord_id}> (${rpName(t)})` }, { name: '📝 Raison', value: reason }, { name: '⏱️ Durée', value: `${COMA_MINUTES} minutes` }], c };
+      const message = await countMedics(client) > 0
+        ? 'Coma appliqué. Les médecins sont prévenus.' : 'Coma appliqué. Aucun médecin n’est en jeu pour l’instant.';
+      return { emoji: '💀', title: 'Coma', message, fields: [
+        { name: '🎯 Joueur', value: `<@${t.discord_id}> (${rpName(t)})` }, { name: '📍 Endroit', value: place }, { name: '📝 Raison', value: reason }, { name: '⏱️ Durée', value: `${COMA_MINUTES} minutes` }], c };
     }
     throw new GameError('Action inconnue.');
   });
 
   await sendLog({ emoji: out.emoji, title: out.title, user, rpIdentity: rpName(out.c), fields: out.fields });
-  return ok();
+  return ok(out.message ? { message: out.message } : {});
 });

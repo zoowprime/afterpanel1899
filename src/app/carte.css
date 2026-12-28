@@ -45,6 +45,24 @@
 .loin .carte-pion svg { width: 17px; height: 17px; }
 .loin .carte-pion:not(:hover) span { display: none; }
 
+/* Intervention d'un médecin : icône verte qui clignote, avec des ondes */
+.carte-pion.urgence b { position: relative; background: radial-gradient(circle at 50% 35%, #4fae3f, #1c5a17); border-color: #eaffd9; color: #fff; animation: urgence 1.1s ease-in-out infinite; }
+.carte-pion.urgence i { position: absolute; inset: 0; border: 3px solid #63d44c; border-radius: 50%; opacity: .55; pointer-events: none; animation: onde 2.4s ease-out infinite backwards; }
+.carte-pion.urgence i:nth-child(2) { animation-delay: .8s; }
+.carte-pion.urgence i:nth-child(3) { animation-delay: 1.6s; }
+.loin .carte-pion.urgence { width: 38px; height: 38px; }
+.loin .carte-pion.urgence svg { width: 22px; height: 22px; }
+.loin .carte-pion.urgence span { display: block; }
+@keyframes onde { from { transform: scale(1); opacity: .95; } to { transform: scale(3.4); opacity: 0; } }
+@keyframes urgence { 50% { filter: brightness(1.7); box-shadow: 0 0 0 2px #1a100a, 0 0 18px 5px rgba(99, 212, 76, .85); } }
+
+/* Choix d'un lieu dans une fenêtre (coma) */
+.choix-lieu { display: flex; flex-direction: column; gap: 8px; }
+.choix-lieu-carte { position: relative; height: 300px; overflow: hidden; border: 1px solid transparent; border-image: var(--cadre-sombre); --sombre: rgba(11, 9, 8, .86); }
+.choix-lieu .carte.leaflet-container { cursor: crosshair; }
+.choix-lieu .carte-zoom { position: absolute; z-index: 2; right: 6px; bottom: 6px; }
+.choix-lieu-centre { position: absolute; z-index: 2; left: 8px; bottom: 10px; }
+
 /* Commandes posées sur la carte */
 .carte-gauche, .carte-droite, .carte-bas, .carte-zone, .carte-fiche { position: absolute; z-index: 3; }
 .carte-gauche { left: 18px; top: 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 14px; pointer-events: none; }

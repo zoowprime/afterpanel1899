@@ -1,0 +1,13 @@
+{
+  "emoji": "🚑",
+  "titre": "Les médecins sont prévenus des comas",
+  "accroche": "Un corps dans la poussière, et déjà le docteur attrape sa mallette.",
+  "image": "plaines",
+  "nouveautes": [
+    { "nom": "Lieu du coma", "texte": "Dans Actions, l’option Coma demande maintenant de poser l’endroit du blessé sur la carte." },
+    { "nom": "Alerte aux médecins", "texte": "Les médecins en jeu voient l’alerte sur toutes les pages, et la liste des blessés dans Métiers. Le premier qui la prend part en intervention." },
+    { "nom": "Lieu qui clignote", "texte": "Le médecin voit une icône verte entourée d’ondes sur sa carte. Un clic dessus, et l’intervention est effectuée." }
+  ],
+  "ameliorations": [],
+  "corrections": []
+}

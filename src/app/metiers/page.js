@@ -1,9 +1,11 @@
 import Locked from '@/components/Locked';
 import Metiers from '@/components/Metiers';
+import Interventions from '@/components/AlertesMedecin';
 import { loadPlayer } from '@/lib/player';
 import { query } from '@/lib/db';
 import { companyOf, companyView, loadCompany } from '@/lib/company';
 import { loadInventory } from '@/lib/game';
+import { isMedic, loadAlerts } from '@/lib/medecin';
 import { CITIES } from '@/lib/companies';
 
 export default async function MetiersPage() {
@@ -25,6 +27,7 @@ export default async function MetiersPage() {
     <main className="page">
       <div className="page-title"><h1>Métiers</h1></div>
       <p className="page-sub">Ton entreprise et celles de la ville. Quand une entreprise est ouverte, tu peux y postuler : ta candidature part par télégramme chez son chef.</p>
+      {await isMedic(db, me) && <Interventions alerts={await loadAlerts(db, me)} />}
       <Metiers
         me={me}
         mine={mine}

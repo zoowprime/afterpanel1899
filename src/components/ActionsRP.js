@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAction } from './useAction';
 import PlayerPicker from './PlayerPicker';
+import ChoixLieu from './ChoixLieu';
 import Icon from './Icon';
 
 const LIFE = 120; // secondes de visibilité d'une action joueur
@@ -11,7 +12,7 @@ const KINDS = {
 };
 const hhmm = (iso) => new Date(iso).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
-export default function ActionsRP({ isStaff, comaMinutes, myComa }) {
+export default function ActionsRP({ isStaff, comaMinutes, myComa, carte }) {
   const { run, busy, toastEl } = useAction();
   const [feed, setFeed] = useState({ actions: [], comas: [], offset: 0 });
   const [now, setNow] = useState(Date.now());
@@ -105,7 +106,7 @@ export default function ActionsRP({ isStaff, comaMinutes, myComa }) {
 
         <section className="card stack" style={{ flex: '2 1 320px' }} aria-label="Coma">
           <div className="h2">Coma</div>
-          <p className="muted" style={{ margin: 0 }}>Plonge un joueur dans le coma pour {comaMinutes} minutes (temps réel), avec la raison.</p>
+          <p className="muted" style={{ margin: 0 }}>Plonge un joueur dans le coma pour {comaMinutes} minutes (temps réel), avec la raison et le lieu. Les médecins en jeu reçoivent l’alerte.</p>
           <button className="btn primary big" disabled={busy || Boolean(myComa && Date.parse(myComa.until) > serverNow)} onClick={() => setComa(true)}>Coma</button>
           <div className="h2" style={{ fontSize: 16, marginTop: 8 }}>Dans le coma en ce moment</div>
           {comas.length === 0 && <p className="dim" style={{ margin: 0 }}>Personne.</p>}
@@ -122,19 +123,21 @@ export default function ActionsRP({ isStaff, comaMinutes, myComa }) {
         </section>
       </div>
 
-      {coma && <ComaModal minutes={comaMinutes} busy={busy} onClose={() => setComa(false)}
-        onConfirm={async (target, reason) => { if (await doAct({ action: 'coma', target, reason }, 'Coma appliqué.')) setComa(false); }} />}
+      {coma && <ComaModal minutes={comaMinutes} carte={carte} busy={busy} onClose={() => setComa(false)}
+        onConfirm={async (target, reason, at) => { if (await doAct({ action: 'coma', target, reason, ...at }, 'Coma appliqué.')) setComa(false); }} />}
       {toastEl}
     </div>
   );
 }
 
-function ComaModal({ minutes, busy, onClose, onConfirm }) {
+function ComaModal({ minutes, carte, busy, onClose, onConfirm }) {
   const [target, setTarget] = useState(null);
   const [reason, setReason] = useState('');
+  const [at, setAt] = useState(null);
+  const ready = target && reason.trim() && at;
   return (
     <div className="modal-back" role="dialog" aria-modal="true" aria-labelledby="coma-title" onClick={onClose}>
-      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (target && reason.trim()) onConfirm(target, reason); }}>
+      <form className="modal" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); if (ready) onConfirm(target, reason, at); }}>
         <div className="modal-head">
           <h2 id="coma-title">Coma · {minutes} min</h2>
           <button type="button" className="btn icon" aria-label="Fermer" onClick={onClose}><Icon name="close" size={18} /></button>
@@ -145,9 +148,11 @@ function ComaModal({ minutes, busy, onClose, onConfirm }) {
           <label htmlFor="coma-reason">Raison du coma</label>
           <input id="coma-reason" className="input" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Balle dans l’épaule lors du braquage" />
         </div>
+        <div className="kicker" style={{ color: 'var(--muted)' }}>Où est le blessé ?</div>
+        <ChoixLieu {...carte} value={at} onChange={setAt} />
         <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
           <button type="button" className="btn" onClick={onClose}>Annuler</button>
-          <button type="submit" className="btn primary" disabled={!target || !reason.trim() || busy}>Confirmer</button>
+          <button type="submit" className="btn primary" disabled={!ready || busy}>Confirmer</button>
         </div>
       </form>
     </div>

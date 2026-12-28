@@ -83,6 +83,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primary { border-image: var(--brosse-rouge); color: #fff6e6; }
 .btn.danger { color: var(--red-text); }
+.btn.vert { color: #b7cf8f; }
 .btn.big { min-height: 54px; padding: 2px 34px 0; font-size: 25px; }
 .btn.icon { width: 44px; padding: 0; }
 .btn.mini { min-height: 28px; padding: 0 10px; font-size: 15px; letter-spacing: .5px; margin-top: 2px; }
@@ -384,6 +385,14 @@ table.items th { font-family: var(--font-title); font-weight: 400; text-transfor
 .feed-life > div { height: 3px; background: var(--text); transition: width 1s linear; }
 .coma-banner { position: sticky; top: 76px; z-index: 19; padding: 14px 20px 10px; text-align: center; background: rgba(74,10,7,.95); }
 .coma-banner strong { color: #ff9a8c; }
+/* Alertes des médecins, sous l'en-tête de toutes les pages */
+.medecin-bandeau { position: sticky; top: 76px; z-index: 19; text-align: center; background: rgba(26,48,20,.97); }
+.medecin-bandeau > div { display: flex; align-items: center; justify-content: center; gap: 8px 16px; padding: 12px 20px 6px; }
+.medecin-bandeau svg { flex: none; color: #8fdc78; }
+.medecin-bandeau > .open svg { animation: clignote 1.1s ease-in-out infinite; }
+.medecin-bandeau b { margin-right: 8px; font-family: var(--font-title); font-weight: 400; font-size: 21px; letter-spacing: .8px; text-transform: uppercase; }
+.medecin-bandeau small { display: block; padding: 0 20px 8px; }
+@keyframes clignote { 50% { opacity: .25; } }
 
 /* ---------- Téléphone (Android / iOS) ---------- */
 a.chip:hover { border-image: var(--cadre); }
@@ -449,6 +458,11 @@ a.chip:hover { border-image: var(--cadre); }
   .company-name { font-size: 38px; }
   .telegraph-number { font-size: 42px; }
   .coma-banner { top: 58px; font-size: 16px; }
+  .medecin-bandeau { top: 58px; font-size: 16px; line-height: 1.2; }
+  .medecin-bandeau > div { padding: 10px 12px 6px; text-align: left; }
+  .medecin-bandeau span { flex: 1; min-width: 0; }
+  .medecin-bandeau b { display: block; font-size: 18px; }
+  .medecin-bandeau .btn { flex: none; max-width: 150px; padding: 2px 12px 0; font-size: 16px; }
   .paper, .telegram-paper { padding: 20px 18px; }
 }
 @keyframes monte-bas { from { transform: translateY(40%); opacity: 0; } }

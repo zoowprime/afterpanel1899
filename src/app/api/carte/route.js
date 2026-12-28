@@ -2,13 +2,12 @@ import { route, ok, fail, str, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
 import { addHistory, assertNotComa, GameError, getCharacter, isEnJeu, notify, rpName } from '@/lib/game';
 import { sendLog } from '@/lib/discord';
-import { defaultOutline, describePoint, MAX_PINS, PLACE_ICONS } from '@/lib/carte';
+import { defaultOutline, describePoint, isPos, MAX_PINS, PLACE_ICONS } from '@/lib/carte';
 import { loadPlaces, placeableCompanies } from '@/lib/map';
 
 const KINDS = { lieu: 'Lieu', ville: 'Ville', comte: 'Comté' };
 const STAFF_ACTIONS = ['add_place', 'edit_place', 'move_place', 'delete_place', 'outline', 'reset_outlines'];
 
-const isPos = (v) => typeof v === 'number' && v >= 0 && v <= 1;
 function point(body) {
   if (!isPos(body.x) || !isPos(body.y)) throw new GameError('Ce point est en dehors de la carte.');
   return [body.x, body.y];

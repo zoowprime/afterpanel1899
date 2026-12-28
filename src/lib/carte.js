@@ -81,6 +81,9 @@ export const DEFAULT_LABELS = [
 ];
 export const defaultOutline = (name) => ZONES[name] ?? null;
 
+/** Coordonnée valable : un nombre entre 0 et 1. */
+export const isPos = (v) => typeof v === 'number' && v >= 0 && v <= 1;
+
 /** Le point (x, y) est-il dans ce contour (liste de polygones) ? */
 export function inOutline(outline, x, y) {
   return (outline ?? []).some((ring) => {

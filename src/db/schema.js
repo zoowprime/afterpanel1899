@@ -288,6 +288,24 @@ CREATE TABLE IF NOT EXISTS map_pins (
 );
 CREATE INDEX IF NOT EXISTS map_pins_owner_idx ON map_pins (owner_id);
 
+-- Alertes des médecins : le lieu d'un coma. status : 'open', 'taken' (medic_id), 'done' ou 'cancelled'.
+CREATE TABLE IF NOT EXISTS medic_alerts (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  x            REAL NOT NULL,
+  y            REAL NOT NULL,
+  place        TEXT NOT NULL,
+  reason       TEXT NOT NULL,
+  coma_until   TEXT NOT NULL,
+  status       TEXT NOT NULL DEFAULT 'open',
+  medic_id     TEXT,
+  created_by   TEXT,
+  created_at   TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+  taken_at     TEXT,
+  done_at      TEXT
+);
+CREATE INDEX IF NOT EXISTS medic_alerts_status_idx ON medic_alerts (status, coma_until);
+
 CREATE TABLE IF NOT EXISTS map_settings (
   key         TEXT PRIMARY KEY,
   value       TEXT NOT NULL
