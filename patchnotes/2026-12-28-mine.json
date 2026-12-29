@@ -1,0 +1,14 @@
+{
+  "emoji": "⛏️",
+  "titre": "La mine ouvre ses galeries",
+  "accroche": "La lanterne grince, la veine luit dans le noir. Crache dans tes mains et lève la pioche.",
+  "image": "escalier",
+  "nouveautes": [
+    { "nom": "Le carreau de la mine", "texte": "dans Métiers, l'atelier de l'entreprise minière est un vrai lieu : touche la galerie, la table de tri ou le four." },
+    { "nom": "Des gestes en 3D", "texte": "frappe la veine à la pioche, secoue le tamis et jette les cailloux, pompe le soufflet, puis coule l'acier dans les moules." },
+    { "nom": "La pioche", "texte": "il en faut une dans la sacoche pour creuser. Elle finit par casser, et le four permet d'en forger une autre." },
+    { "nom": "L'or", "texte": "très rarement, un bon coup de pioche fait tomber une pépite." }
+  ],
+  "ameliorations": [],
+  "corrections": []
+}

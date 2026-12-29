@@ -4,6 +4,8 @@ import { ITEMS } from '@/lib/items';
 import { getRecette, QUALITES } from '@/lib/metiers-config';
 import { getGeste } from '../gestes';
 import Icon from '../Icon';
+import { LIEUX } from './lieux';
+import Lieu from './Lieu';
 import { useNow } from './parts';
 
 const Matiere = ({ k, n, have }) => (
@@ -15,9 +17,11 @@ const Matiere = ({ k, n, have }) => (
 );
 
 /** Les recettes de l'entreprise. Un travail = matières, un ou plusieurs gestes, puis le produit. */
-export default function Atelier({ m, stored, bag, act, busy }) {
+export default function Atelier({ m, type, stored, bag, act, busy }) {
   const now = useNow(5000);
   const [work, setWork] = useState(null); // { job, recette, step, result }
+  const lieu = LIEUX[type];
+  const [poste, setPoste] = useState(lieu?.postes[0].key);
   const scores = useRef([]);
   const have = (k) => stored.find((s) => s.key === k)?.quantity ?? 0;
   const onDuty = Boolean(m.shift);
@@ -64,8 +68,9 @@ export default function Atelier({ m, stored, bag, act, busy }) {
           })}
         </div>
       )}
+      {lieu && <Lieu lieu={lieu} poste={poste} onPoste={setPoste} />}
       <div className="recettes">
-        {m.recettes.map((r) => {
+        {m.recettes.filter((r) => !lieu || (r.lieu ?? lieu.postes[0].key) === poste).map((r) => {
           const tool = !r.outil || bag.some((b) => b.key === r.outil.key);
           const missing = Object.entries(r.in).some(([k, n]) => have(k) < n);
           return (
