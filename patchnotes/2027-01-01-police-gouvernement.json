@@ -1,0 +1,15 @@
+{
+  "emoji": "⚖️",
+  "titre": "La loi arrive à Belleshore",
+  "accroche": "Ton visage est cloué au mur du poste. À toi de savoir de quel côté du comptoir tu te trouves.",
+  "image": "saloon",
+  "nouveautes": [
+    { "nom": "Onglet État", "texte": "avis de recherche, lois, gouvernement, pétitions et tes affaires avec la justice." },
+    { "nom": "Appeler la police", "texte": "depuis Actions, pose le lieu sur la carte. Les agents en service reçoivent l'alerte." },
+    { "nom": "Police", "texte": "registre, menottes, fouille, scellés, amendes et cellule. Chaque grade a ses droits." },
+    { "nom": "Avis de recherche", "texte": "mort ou vif, avec une prime payée à celui qui livre le fugitif." },
+    { "nom": "Cellule", "texte": "casse des cailloux pour raccourcir ta peine, ou paie la caution si l'agent en a fixé une." },
+    { "nom": "Gouvernement", "texte": "il vote les lois que la police applique, fixe la taxe et délivre les licences. Le livre du Trésor est public." },
+    { "nom": "Pétitions", "texte": "demande un changement, fais signer, et attends la réponse du gouverneur." }
+  ]
+}

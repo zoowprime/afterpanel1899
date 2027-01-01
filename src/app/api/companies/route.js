@@ -3,6 +3,8 @@ import { query, transaction } from '@/lib/db';
 import { companyType } from '@/lib/companies';
 import { addHistory, GameError, money, notify, rpName } from '@/lib/game';
 import { MAX_CENTS, refundClients, setReserve } from '@/lib/bank';
+import { keepTreasury, restoreTreasury } from '@/lib/etat';
+import { closePolice } from '@/lib/police';
 import { closeCompany, isCents, moveCash, openTill } from '@/lib/metier';
 import { sendLog } from '@/lib/discord';
 
@@ -30,6 +32,7 @@ export const POST = route(async ({ user, body }) => {
       for (const [n, g] of type.grades.entries()) {
         await client.query('INSERT INTO company_grades (company_id, name, rank) VALUES ($1, $2, $3)', [created.id, g, n + 1]);
       }
+      if (type.key === 'gouvernement') await restoreTreasury(client, created.id);
       await addHistory(client, c.id, user.discord_id, 'Entreprise créée', `${name} (${type.label}), patron : ${rpName(c)}`);
       await notify(client, owner, 'company', `Le staff t’a confié l’entreprise « ${name} ».`);
       return { log: { emoji: '🏛️', title: 'Entreprise créée', fields: [
@@ -42,7 +45,8 @@ export const POST = route(async ({ user, body }) => {
       const { rows: [co] } = await client.query('SELECT * FROM companies WHERE id = $1', [id]);
       if (!co) throw new GameError('Entreprise introuvable.');
       if (co.type_key === 'banque') await refundClients(client, id, co.name);
-      await closeCompany(client, id);
+      if (co.type_key === 'sdpd') await closePolice(client, id);
+      await closeCompany(client, id, co.type_key === 'gouvernement' ? { keepCash: () => keepTreasury(client, id) } : {});
       await client.query('DELETE FROM companies WHERE id = $1', [id]);
       const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [co.owner_id]);
       const type = companyType(co.type_key);

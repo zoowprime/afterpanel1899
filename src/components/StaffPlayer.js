@@ -47,6 +47,7 @@ export default function StaffPlayer({ fiche, catalog }) {
         <section className="card stack">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             <div className="h2" style={{ marginRight: 'auto' }}>Personnage</div>
+            {fiche.held && <button className="btn" disabled={busy} onClick={() => staff('free')}>Libérer</button>}
             <button className="btn" disabled={busy} onClick={() => staff('refill')}>Faim et soif à 100 %</button>
             <button className="btn danger" disabled={busy}
               onClick={() => { if (window.confirm('Supprimer ce personnage ? Il devra en recréer un. Sa sacoche et son historique seront effacés.')) staff('reset_character'); }}>

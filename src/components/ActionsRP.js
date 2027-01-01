@@ -4,6 +4,7 @@ import { useAction } from './useAction';
 import PlayerPicker from './PlayerPicker';
 import ChoixLieu from './ChoixLieu';
 import Icon from './Icon';
+import AppelPolice from './loi/AppelPolice';
 
 const LIFE = 120; // secondes de visibilité d'une action joueur
 const KINDS = {
@@ -122,6 +123,8 @@ export default function ActionsRP({ isStaff, comaMinutes, myComa, carte }) {
           })}
         </section>
       </div>
+
+      <AppelPolice carte={carte} />
 
       {coma && <ComaModal minutes={comaMinutes} carte={carte} busy={busy} onClose={() => setComa(false)}
         onConfirm={async (target, reason, at) => { if (await doAct({ action: 'coma', target, reason, ...at }, 'Coma appliqué.')) setComa(false); }} />}

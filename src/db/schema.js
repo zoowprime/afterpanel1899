@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS characters (
   coma_reason      TEXT,
   coma_by          TEXT,
   telegram_number  TEXT,
+  cuffed_until     TEXT,
+  cuffed_by        TEXT,
+  jail_until       TEXT,
   created_at       TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))
 );
 
@@ -395,6 +398,164 @@ CREATE TABLE IF NOT EXISTS company_orders (
 );
 CREATE INDEX IF NOT EXISTS company_orders_buyer_idx ON company_orders (buyer_id, status);
 CREATE INDEX IF NOT EXISTS company_orders_seller_idx ON company_orders (seller_id, status);
+
+-- ---------- Police ----------
+-- Avis de recherche. La prime est mise de côté dès l'affichage (sortie de la caisse du poste).
+-- status : open, paid (prime versée), closed (retiré), expired.
+CREATE TABLE IF NOT EXISTS wanted (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  character_id INTEGER REFERENCES characters(id) ON DELETE SET NULL,
+  name         TEXT NOT NULL,
+  crimes       TEXT NOT NULL,
+  description  TEXT,
+  last_seen    TEXT,
+  alive_only   INTEGER NOT NULL DEFAULT 1,
+  reward_cents INTEGER NOT NULL DEFAULT 0,
+  status       TEXT NOT NULL DEFAULT 'open',
+  paid_to      TEXT,
+  created_by   TEXT,
+  created_name TEXT,
+  created_at   TEXT NOT NULL,
+  closed_at    TEXT
+);
+CREATE INDEX IF NOT EXISTS wanted_status_idx ON wanted (status);
+
+-- Sanctions : le casier. minutes = 0 pour une simple amende ou un avertissement. charges en JSON : ["Vol simple"].
+-- released_at est rempli seulement en cas de sortie avant l'heure (caution, libération).
+CREATE TABLE IF NOT EXISTS arrests (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id   INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  officer_id     TEXT,
+  officer_name   TEXT,
+  charges        TEXT NOT NULL,
+  details        TEXT,
+  fine_cents     INTEGER NOT NULL DEFAULT 0,
+  minutes        INTEGER NOT NULL DEFAULT 0,
+  bail_cents     INTEGER NOT NULL DEFAULT 0,
+  worked_min     INTEGER NOT NULL DEFAULT 0,
+  work_started   TEXT,
+  work_ended     TEXT,
+  release_reason TEXT,
+  released_at    TEXT,
+  created_at     TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS arrests_character_idx ON arrests (character_id, id DESC);
+
+-- Amendes. status : pending, paid, cancelled.
+CREATE TABLE IF NOT EXISTS fines (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  amount_cents INTEGER NOT NULL,
+  reason       TEXT NOT NULL,
+  officer_name TEXT,
+  status       TEXT NOT NULL DEFAULT 'pending',
+  created_at   TEXT NOT NULL,
+  paid_at      TEXT
+);
+CREATE INDEX IF NOT EXISTS fines_character_idx ON fines (character_id, status);
+
+-- Scellés : ce qui a été saisi et attend une décision (objet, ou argent si item_key est vide).
+CREATE TABLE IF NOT EXISTS evidence (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  company_id   INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,
+  character_id INTEGER REFERENCES characters(id) ON DELETE SET NULL,
+  owner_name   TEXT NOT NULL,
+  item_key     TEXT,
+  quantity     INTEGER NOT NULL DEFAULT 0,
+  cash_cents   INTEGER NOT NULL DEFAULT 0,
+  officer_name TEXT,
+  created_at   TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS police_notes (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  author_id    TEXT,
+  author_name  TEXT,
+  text         TEXT NOT NULL,
+  created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS police_notes_idx ON police_notes (character_id, id DESC);
+
+-- Appels à la police. caller_name vide = témoin anonyme. status : open, taken, done.
+CREATE TABLE IF NOT EXISTS police_calls (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  caller_id   TEXT NOT NULL,
+  caller_name TEXT,
+  x           REAL NOT NULL,
+  y           REAL NOT NULL,
+  place       TEXT NOT NULL,
+  reason      TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'open',
+  officer_id  TEXT,
+  created_at  TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS police_calls_idx ON police_calls (status, created_at);
+
+-- ---------- Gouvernement ----------
+-- Lois. status : proposed, active, refused, repealed. replaces : la loi remplacée à la signature.
+CREATE TABLE IF NOT EXISTS laws (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  category    TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  text        TEXT NOT NULL,
+  fine_cents  INTEGER NOT NULL DEFAULT 0,
+  jail_min    INTEGER NOT NULL DEFAULT 0,
+  status      TEXT NOT NULL DEFAULT 'proposed',
+  replaces    INTEGER,
+  author_name TEXT,
+  signed_by   TEXT,
+  created_at  TEXT NOT NULL,
+  decided_at  TEXT
+);
+CREATE TABLE IF NOT EXISTS law_votes (
+  law_id     INTEGER NOT NULL REFERENCES laws(id) ON DELETE CASCADE,
+  discord_id TEXT NOT NULL,
+  vote       INTEGER NOT NULL,
+  PRIMARY KEY (law_id, discord_id)
+);
+
+-- Licences. status : pending, active, refused, suspended. Le droit est payé à la demande, rendu si elle est refusée.
+CREATE TABLE IF NOT EXISTS permits (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+  kind         TEXT NOT NULL,
+  message      TEXT,
+  fee_cents    INTEGER NOT NULL DEFAULT 0,
+  status       TEXT NOT NULL DEFAULT 'pending',
+  decided_by   TEXT,
+  created_at   TEXT NOT NULL,
+  decided_at   TEXT,
+  expires_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS permits_character_idx ON permits (character_id, status);
+
+-- auto = 1 : publiée par le panel (changement de taxe), ne compte pas dans la limite du jour.
+CREATE TABLE IF NOT EXISTS proclamations (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  title       TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  author_name TEXT,
+  auto        INTEGER NOT NULL DEFAULT 0,
+  created_at  TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS petitions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  author_id   TEXT NOT NULL REFERENCES users(discord_id) ON DELETE CASCADE,
+  author_name TEXT NOT NULL,
+  title       TEXT NOT NULL,
+  body        TEXT NOT NULL,
+  answer      TEXT,
+  answered_by TEXT,
+  created_at  TEXT NOT NULL,
+  answered_at TEXT
+);
+CREATE TABLE IF NOT EXISTS petition_signatures (
+  petition_id INTEGER NOT NULL REFERENCES petitions(id) ON DELETE CASCADE,
+  discord_id  TEXT NOT NULL,
+  PRIMARY KEY (petition_id, discord_id)
+);
 `;
 
 // Colonnes ajoutées après coup : ajoutées aux bases déjà créées (sans effet si elles existent).
@@ -407,6 +568,9 @@ export const MIGRATIONS = [
   'ALTER TABLE characters ADD COLUMN coma_reason TEXT',
   'ALTER TABLE characters ADD COLUMN coma_by TEXT',
   'ALTER TABLE characters ADD COLUMN telegram_number TEXT',
+  'ALTER TABLE characters ADD COLUMN cuffed_until TEXT',
+  'ALTER TABLE characters ADD COLUMN cuffed_by TEXT',
+  'ALTER TABLE characters ADD COLUMN jail_until TEXT',
   // Caisse : NULL tant qu'elle n'a pas reçu sa mise de départ (voir openTill dans src/lib/metier.js).
   'ALTER TABLE companies ADD COLUMN cash_cents INTEGER',
   'ALTER TABLE company_grades ADD COLUMN wage_cents INTEGER NOT NULL DEFAULT 0',

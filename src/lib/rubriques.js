@@ -9,6 +9,7 @@ export const RUBRIQUES = [
   { href: '/actions', label: 'Actions', icon: 'bolt', lock: true, tel: true, text: 'Actions joueurs /me et /do, coma.', art: '/rdr2/micah.webp' },
   { href: '/telegraphe', label: 'Télégraphe', icon: 'wire', lock: true, tel: true, text: 'Ta boîte postale et ton numéro de télégramme.', art: '/rdr2/mary-beth.webp' },
   { href: '/banque', label: 'Banque', icon: 'bank', lock: true, text: 'Ton compte, tes chèques, tes prêts et ton coffre privé.', art: '/rdr2/strauss.webp' },
+  { href: '/etat', label: 'État', icon: 'state', text: 'Avis de recherche, lois, gouvernement et tes affaires avec la justice.', art: '/rdr2/dutch.webp' },
   { href: '/carte', label: 'Carte', icon: 'map', tel: true, text: 'Les comtés, les villes, les entreprises et tes repères.', art: '/rdr2/lanterne.webp' },
   { href: '/wiki', label: 'Wiki', icon: 'book', text: 'Le règlement, le lore et les groupes du serveur.', art: '/rdr2/hosea.webp' },
   { href: '/staff', label: 'Staff', icon: 'star', staff: true, text: 'Les outils de l’équipe After Story.', art: '/rdr2/chasseuse.webp' },

@@ -1,9 +1,10 @@
 import { route, ok, fail, int, str } from '@/lib/api';
 import { transaction } from '@/lib/db';
 import { getItem } from '@/lib/items';
-import { addHistory, addItem, GameError, lockCharacter, money, notify, persistStats, removeItem, rpName } from '@/lib/game';
+import { addHistory, addItem, cuffedUntil, GameError, jailUntil, lockCharacter, money, notify, persistStats, removeItem, rpName } from '@/lib/game';
 import { bankTotal, forgetCharacter, setBankTotal } from '@/lib/bank';
 import { forgetWork } from '@/lib/metier';
+import { release } from '@/lib/police';
 import { sendLog } from '@/lib/discord';
 
 // Outils staff sur la fiche d'un joueur. Chaque action est notée dans l'historique et les logs.
@@ -55,6 +56,14 @@ export const POST = route(async ({ user, body }) => {
         const details = `Liquide ${money(c.cash_cents)} → ${money(cash)} · Banque ${money(bankBefore)} → ${money(bank)}`;
         await addHistory(client, c.id, user.discord_id, 'Argent modifié (staff)', withReason(details));
         log = { emoji: '💵', title: 'Argent modifié (staff)', fields: [{ name: '💵 Détail', value: details }] };
+        break;
+      }
+      case 'free': {
+        if (!jailUntil(c) && !cuffedUntil(c)) throw new GameError('Ce joueur n’est ni en cellule, ni menotté.');
+        await release(client, c, 'Libéré par le staff');
+        await notify(client, target, 'staff', 'Le staff t’a libéré.');
+        await addHistory(client, c.id, user.discord_id, 'Libéré (staff)', reason);
+        log = { emoji: '🔓', title: 'Joueur libéré (staff)', fields: [] };
         break;
       }
       case 'refill': {

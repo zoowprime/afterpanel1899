@@ -1,6 +1,6 @@
 import { route, ok, str, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
-import { addHistory, addItem, assertNotComa, GameError, isEnJeu, removeItem, rpName } from '@/lib/game';
+import { addHistory, addItem, assertFree, GameError, isEnJeu, removeItem, rpName } from '@/lib/game';
 import { companyOf, loadCompany, roleIn, sendTelegram, storeItem, unstoreItem } from '@/lib/company';
 import { endShift } from '@/lib/metier';
 import { CITIES } from '@/lib/companies';
@@ -16,7 +16,7 @@ export const POST = route(async ({ user, body }) => {
     const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [me]);
     if (!c) throw new GameError('Crée d’abord ton personnage.');
     if (!isEnJeu(c)) throw new GameError('Clique d’abord sur « Je suis en jeu ».');
-    assertNotComa(c);
+    assertFree(c);
 
     const companyId = int(body.company);
     const data = await loadCompany(client, companyId);

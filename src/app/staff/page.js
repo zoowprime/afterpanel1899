@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { loadPlayer } from '@/lib/player';
 import { query, transaction } from '@/lib/db';
 import { avatarUrl, formatDate } from '@/lib/discord';
-import { isEnJeu, liveStats, loadInventory, money } from '@/lib/game';
+import { cuffedUntil, isEnJeu, jailUntil, liveStats, loadInventory, money } from '@/lib/game';
 import { ITEMS } from '@/lib/items';
 import StaffPlayer from '@/components/StaffPlayer';
 import StaffList from '@/components/StaffList';
@@ -49,10 +49,12 @@ export default async function Staff({ searchParams }) {
           ['Signalement', [c.taille, c.yeux && `yeux ${c.yeux}`, c.cheveux && `cheveux ${c.cheveux}`].filter(Boolean).join(' · ') || '—'],
           ['Créé le', formatDate(c.created_at)],
           ['En jeu', isEnJeu(c) ? `Oui, depuis ${formatDate(c.en_jeu_since)}` : 'Non'],
+          ['Police', jailUntil(c) ? `En cellule jusqu’au ${formatDate(c.jail_until)}` : cuffedUntil(c) ? `Menotté par ${c.cuffed_by}` : '—'],
           ['Faim · soif', `${Math.round(stats.faim)} % · ${Math.round(stats.soif)} %`],
           ['Entreprise', owned.length ? owned.map((o) => `${o.name} (${companyType(o.type_key)?.label ?? o.type_key})`).join(', ') : '—'],
           ['Liquide · banque', `${money(c.cash_cents)} · ${money(bankCents)}`],
         ],
+        held: Boolean(jailUntil(c) || cuffedUntil(c)),
         cashCents: c.cash_cents, bankCents,
         inventory: inv.items.map((i) => ({ key: i.key, name: i.name, quantity: i.quantity, weight: i.weight, equipped: i.equipped })),
         weight: inv.weight, maxWeight: inv.maxWeight, slots: inv.slots, maxSlots: inv.maxSlots,

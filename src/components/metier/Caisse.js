@@ -16,7 +16,7 @@ export default function Caisse({ co, m, act, busy }) {
           <div className="kicker">Dans la caisse</div>
           <div className="caisse-total">{money(m.cash)}</div>
           <Montant id="cash-in" label="Mettre de l’argent ($)" button="Déposer" busy={busy} onSubmit={(cents) => act('cash_in', { cents })} />
-          {isBoss && <Montant id="cash-out" label="Prendre de l’argent ($)" button="Retirer" danger busy={busy} onSubmit={(cents) => act('cash_out', { cents })} />}
+          {isBoss && co.typeKey !== 'gouvernement' && <Montant id="cash-out" label="Prendre de l’argent ($)" button="Retirer" danger busy={busy} onSubmit={(cents) => act('cash_out', { cents })} />}
           {m.due.length > 0 && (
             <>
               <div className="kicker">Salaires en retard</div>

@@ -1,6 +1,6 @@
 import { route, ok, str, int } from '@/lib/api';
 import { transaction } from '@/lib/db';
-import { addHistory, addItem, assertNotComa, GameError, isEnJeu, money, notify, removeItem, rpName } from '@/lib/game';
+import { addHistory, addItem, assertFree, GameError, isEnJeu, money, notify, removeItem, rpName } from '@/lib/game';
 import { loadCompany, roleIn, sendTelegram } from '@/lib/company';
 import { CITIES } from '@/lib/companies';
 import { ITEMS } from '@/lib/items';
@@ -26,7 +26,7 @@ export const POST = route(async ({ user, body }) => {
     const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [me]);
     need(c, 'Crée d’abord ton personnage.');
     need(isEnJeu(c), 'Clique d’abord sur « Je suis en jeu ».');
-    assertNotComa(c);
+    assertFree(c);
 
     name = rpName(c);
     const bank = await loadBank(client, int(body.bank));

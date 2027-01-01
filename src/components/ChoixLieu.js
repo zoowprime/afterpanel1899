@@ -5,7 +5,7 @@ import { describePoint, isPrinted } from '@/lib/carte';
 import { addBackground, mapGeometry, markerElement } from './carteLeaflet';
 
 /** Petite carte : un clic pose le point. value = { x, y } ou null. */
-export default function ChoixLieu({ places, fond, value, onChange }) {
+export default function ChoixLieu({ places, fond, value, onChange, hint = 'Clique sur la carte, à l’endroit du blessé.' }) {
   const box = useRef(null);
   const [ctx, setCtx] = useState(null);
   const { width, height, pos, fromLatLng } = useMemo(() => mapGeometry(fond), [fond]);
@@ -76,7 +76,7 @@ export default function ChoixLieu({ places, fond, value, onChange }) {
         {/* Au clavier : les flèches déplacent la carte, ce bouton pose le point au centre. */}
         <button type="button" className="btn mini choix-lieu-centre" disabled={!ctx} onClick={() => onChange(fromLatLng(ctx.map.getCenter()))}>Poser au centre</button>
       </div>
-      <div className={value ? '' : 'dim'} role="status">{value ? describePoint(places, value.x, value.y) : 'Clique sur la carte, à l’endroit du blessé.'}</div>
+      <div className={value ? '' : 'dim'} role="status">{value ? describePoint(places, value.x, value.y) : hint}</div>
     </div>
   );
 }
