@@ -1,10 +1,13 @@
 'use client';
+import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { BACKGROUNDS, BACKGROUND_SECONDS, BACKGROUND_OPACITY } from '@/lib/backgrounds';
 
-// Images de fond qui défilent en fondu, comme des écrans de chargement.
+// Images de fond en noir et blanc qui défilent en fondu, comme des écrans de chargement.
+// L'accueil et la connexion ont leur propre image plein écran (PauseMenu).
 // Seules l'image affichée et la suivante sont chargées.
-export default function Background({ withBar = true }) {
+export default function Background() {
+  const accueil = usePathname() === '/';
   const [order, setOrder] = useState(BACKGROUNDS);
   const [i, setI] = useState(0);
 
@@ -17,9 +20,10 @@ export default function Background({ withBar = true }) {
     return () => clearInterval(t);
   }, []);
 
+  if (accueil) return null;
   const next = (i + 1) % Math.max(order.length, 1);
   return (
-    <div className={`bg${withBar ? '' : ' no-bar'}`} aria-hidden="true">
+    <div className="bg" aria-hidden="true">
       {order.map((src, n) => (
         <div key={src} className="bg-img"
           style={{
