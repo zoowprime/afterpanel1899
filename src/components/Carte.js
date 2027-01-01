@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CATEGORIES, describePoint, inOutline, isPrinted, MAP_ICONS } from '@/lib/carte';
+import { CATEGORIES, describePoint, DOMAINES, inOutline, isPrinted, MAP_ICONS } from '@/lib/carte';
 import { addBackground, alertElement, iconOf, mapGeometry, markerElement } from './carteLeaflet';
 import { CarteFond, LieuForm, NomForm, PointForm } from './CarteForms';
 import Icon from './Icon';
@@ -77,6 +77,8 @@ export default function Carte({ places, pins, alerts, calls, companies, fond, en
         const root = map.getContainer();
         root.style.setProperty('--ville', `${Math.max(12, Math.min(26, 13 + z * 3)).toFixed(1)}px`);
         root.style.setProperty('--comte', `${Math.max(15, Math.min(62, 20 + z * 11)).toFixed(1)}px`);
+        root.style.setProperty('--domaine', `${Math.max(12, Math.min(40, 3 * 2 ** z)).toFixed(1)}px`);
+        root.classList.toggle('domaines-lisibles', z >= 1.25);
         root.classList.toggle('loin', z < 1.75);
         root.classList.toggle('comtes-lisibles', z >= 1);
         root.classList.toggle('villes-lisibles', z >= 2);
@@ -94,6 +96,25 @@ export default function Carte({ places, pins, alerts, calls, companies, fond, en
     });
     return () => { dead = true; map?.remove(); setCtx(null); };
   }, [fond, width, height, fromLatLng]);
+
+  // ---------- Domaines, en vert transparent avec leur nom ----------
+  useEffect(() => {
+    if (!ctx || fond) return undefined;
+    const { L, map } = ctx;
+    const group = L.layerGroup().addTo(map);
+    for (const d of DOMAINES) {
+      L.polygon(d.outline.map((r) => r.map(([x, y]) => pos(x, y))), {
+        interactive: false, color: '#1f6b2c', weight: 2.5, opacity: 0.95, lineJoin: 'round', fillColor: '#2f9e44', fillOpacity: 0.38,
+      }).addTo(group);
+      const name = document.createElement('div');
+      name.className = 'carte-nom domaine';
+      name.textContent = d.name;
+      L.marker(pos(d.x, d.y), {
+        icon: L.divIcon({ className: 'carte-ancre', html: name, iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: -1500,
+      }).addTo(group);
+    }
+    return () => group.remove();
+  }, [ctx, fond, pos]);
 
   // ---------- Contours des comtés, en blanc ----------
   useEffect(() => {
@@ -255,16 +276,20 @@ export default function Carte({ places, pins, alerts, calls, companies, fond, en
   const results = useMemo(() => {
     const s = norm(q.trim());
     if (!s) return [];
-    return [...places.map((p) => ({ p, type: 'place' })), ...pins.map((p) => ({ p, type: 'pin' }))]
+    const milieu = (v) => (Math.min(...v) + Math.max(...v)) / 2; // la vue se centre sur la zone, pas sur son nom
+    const domaines = fond ? [] : DOMAINES.map(({ name, outline: [r] }) => ({
+      p: { id: name, name, kind: 'domaine', x: milieu(r.map((c) => c[0])), y: milieu(r.map((c) => c[1])) }, type: 'domaine',
+    }));
+    return [...places.map((p) => ({ p, type: 'place' })), ...domaines, ...pins.map((p) => ({ p, type: 'pin' }))]
       .filter(({ p }) => norm(`${p.name ?? p.label} ${p.typeLabel ?? ''} ${p.city ?? ''} ${MAP_ICONS[iconOf(p)]?.label ?? ''}`).includes(s)).slice(0, 8);
-  }, [q, places, pins]);
+  }, [q, places, pins, fond]);
   const pick = ({ p, type }) => {
     setQ('');
     setFilter(null);
     goTo(p, p.kind === 'comte' ? 1.5 : 2.5);
-    setSel({ type, id: p.id });
+    setSel(type === 'domaine' ? null : { type, id: p.id });
   };
-  const subtitle = (p) => p.typeLabel ?? { comte: 'Comté', ville: 'Ville' }[p.kind] ?? MAP_ICONS[iconOf(p)]?.label;
+  const subtitle = (p) => p.typeLabel ?? { comte: 'Comté', ville: 'Ville', domaine: 'Domaine' }[p.kind] ?? MAP_ICONS[iconOf(p)]?.label;
 
   const canEditCompany = selected?.kind === 'entreprise' && companies.some((c) => c.id === selected.companyId);
 

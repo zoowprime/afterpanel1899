@@ -25,6 +25,9 @@
 .carte-ancre.deplacable > div { outline: 2px dashed var(--red-bright); outline-offset: 3px; }
 .carte-nom { flex: none; white-space: nowrap; line-height: 1; }
 .carte-nom.comte { font-family: var(--font-title); font-size: var(--comte); text-transform: uppercase; letter-spacing: .14em; color: #fffaf0; text-shadow: 0 0 3px #1c120b, 0 0 3px #1c120b, 0 2px 8px rgba(28, 18, 11, .8); }
+/* Nom d'un domaine, sur deux lignes ; caché de loin, où les deux domaines se touchent presque. */
+.carte-nom.domaine { width: min-content; white-space: normal; text-align: center; line-height: 1.05; font-family: var(--font-title); font-size: var(--domaine); letter-spacing: .05em; color: #fffaf0; text-shadow: 0 0 2px #0d3515, 0 0 3px #0d3515, 0 0 4px #0d3515, 0 1px 6px #0d3515; pointer-events: none; }
+.carte:not(.domaines-lisibles) .carte-nom.domaine { visibility: hidden; }
 .carte-nom.ville { position: relative; font-family: var(--font-paper); font-size: var(--ville); font-weight: 600; color: #1c0f07; text-shadow: 0 0 2px #f3e6c4, 0 0 2px #f3e6c4, 0 0 3px #f3e6c4, 0 0 3px #f3e6c4, 0 0 4px #f3e6c4, 0 0 5px #f3e6c4; }
 .carte-nom.ville i { position: absolute; left: 0; top: 0; width: 9px; height: 9px; transform: translate(-50%, -50%) rotate(45deg); background: var(--ink-red); border: 2px solid #f6ecd0; box-shadow: 0 0 0 1px var(--ink); }
 .carte-nom.ville { width: 0; height: 0; }
