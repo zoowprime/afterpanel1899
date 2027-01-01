@@ -15,8 +15,8 @@ export default function LogoutButton() {
 
   return (
     <>
-      <button className="btn icon" type="button" aria-label="Déconnexion" title="Déconnexion" onClick={() => setAsk(true)}>
-        <Icon name="exit" size={19} />
+      <button className="invite" type="button" onClick={() => setAsk(true)}>
+        Déconnexion <Icon name="exit" size={19} />
       </button>
       {ask && (
         <div className="modal-back" role="alertdialog" aria-modal="true" aria-labelledby="logout-title" aria-describedby="logout-text" onClick={() => setAsk(false)}>

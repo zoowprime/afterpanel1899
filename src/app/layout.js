@@ -1,4 +1,5 @@
 import './globals.css';
+import './pause.css';
 import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
 import { BandeauMedecin } from '@/components/AlertesMedecin';
@@ -21,7 +22,7 @@ export const viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#0b0908',
+  themeColor: '#050505',
 };
 
 export const dynamic = 'force-dynamic';
@@ -43,7 +44,7 @@ export default async function RootLayout({ children }) {
         />
       </head>
       <body>
-        <Background withBar={Boolean(user && character)} />
+        <Background />
         {user && character && <TopBar enJeu={enJeu} isStaff={user.is_staff} />}
         {character && comaUntil(character) && (
           <div className="coma-banner" role="alert">

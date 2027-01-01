@@ -94,7 +94,7 @@
 .carte-droite { right: 18px; bottom: 18px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .carte-cmd, .carte-zoom { border: 1px solid transparent; border-image: var(--brosse-noire); background: none; }
 /* Les coups de brosse laissent voir la carte : un fond sombre derrière garde le texte lisible. */
-.carte-cmd, .carte-zoom, .carte-recherche, .carte-bas > .btn { background: linear-gradient(rgba(11, 9, 8, .75), rgba(11, 9, 8, .75)) center / calc(100% - 22px) calc(100% - 12px) no-repeat; }
+.carte-cmd, .carte-zoom, .carte-recherche, .carte-bas > .btn.primary { background: linear-gradient(rgba(11, 9, 8, .75), rgba(11, 9, 8, .75)) center / calc(100% - 22px) calc(100% - 12px) no-repeat; }
 .carte-zoom { display: flex; }
 .carte-zoom button { width: 46px; height: 42px; background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; }
 .carte-zoom button:hover { color: var(--red-text); }

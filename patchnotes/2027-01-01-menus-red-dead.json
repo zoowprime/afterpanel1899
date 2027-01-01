@@ -1,0 +1,16 @@
+{
+  "emoji": "🐎",
+  "titre": "Le panel prend les menus de Red Dead",
+  "accroche": "Pan rouge déchiré, images en noir et blanc, cadres gravés : ouvre le panel comme tu ouvres le menu du jeu.",
+  "image": "sombrero",
+  "nouveautes": [
+    { "nom": "Accueil", "texte": "L'accueil devient un vrai menu pause : les rubriques sur le pan rouge, un artwork de Red Dead Redemption 2 pour chacune, et ton personnage à droite." },
+    { "nom": "Wiki", "texte": "Un nouvel onglet, ouvert même hors jeu, accueillera le règlement, le lore et les groupes. Les textes arrivent plus tard." },
+    { "nom": "Logo", "texte": "Le logo After Story est partout dans le panel, et sur l'icône du site." }
+  ],
+  "ameliorations": [
+    { "nom": "Toutes les pages", "texte": "Titres, boutons, onglets, cartes et fenêtres reprennent le style du jeu, sur ordinateur et sur téléphone." },
+    { "nom": "Navigation", "texte": "Échap ramène au menu, et les flèches du clavier choisissent une rubrique sur l'accueil." }
+  ],
+  "corrections": []
+}
