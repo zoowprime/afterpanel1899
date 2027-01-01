@@ -1,0 +1,20 @@
+{
+  "emoji": "🌿",
+  "titre": "Deux domaines apparaissent sur la carte",
+  "accroche": "Au sud de Rhodes et au bord de la Kamassa, deux grandes propriétés ont désormais leurs limites.",
+  "image": "cloture",
+  "nouveautes": [
+    {
+      "nom": "Fitzgerald Manor",
+      "texte": "Le domaine est rempli en vert sur la carte, avec son nom écrit dessus."
+    },
+    {
+      "nom": "Bellerive Manor",
+      "texte": "Même chose pour ce domaine, plus à l'est."
+    },
+    {
+      "nom": "Recherche",
+      "texte": "Tape le nom d'un domaine dans la recherche de la carte pour y aller directement."
+    }
+  ]
+}

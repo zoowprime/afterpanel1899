@@ -1,6 +1,7 @@
 // Carte interactive : icônes, catégories (filtres de gauche) et noms posés au départ.
 // Les positions vont de 0 à 1 (gauche → droite, haut → bas) : elles restent valables si l'image de fond change.
 import ZONES from './carte-zones.json';
+import DOMAINES from './carte-domaines.json';
 
 /**
  * Fond d'origine : la carte de Red Dead Redemption 2 (tuiles dans public/carte/, faites par scripts/carte/tuiles.py).
@@ -79,6 +80,8 @@ export const DEFAULT_LABELS = [
   ...Object.entries(COMTES).map(([name, [x, y]]) => ({ kind: 'comte', name, x, y, outline: ZONES[name] })),
   ...Object.entries(VILLES).map(([name, [x, y]]) => ({ kind: 'ville', name, x, y, outline: null })),
 ];
+/** Domaines remplis en vert, relevés sur la carte du jeu : ils ne valent que pour le fond d'origine. (x, y) : où écrire le nom. */
+export { DOMAINES };
 export const defaultOutline = (name) => ZONES[name] ?? null;
 
 /** Coordonnée valable : un nombre entre 0 et 1. */
