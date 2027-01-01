@@ -18,7 +18,7 @@ const ERREURS = {
 function Login({ erreur }) {
   return (
     <main className="pause connexion">
-      <div className="pause-fond" aria-hidden="true"><i className="la" style={{ backgroundImage: 'url(/backgrounds/cavaliers.jpg)' }} /></div>
+      <div className="pause-fond" aria-hidden="true"><i className="la" style={{ backgroundImage: 'url(/rdr2/arthur.webp)' }} /></div>
       <div className="pause-rouge seul">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="pause-logo" src="/logo/after-story.webp" alt="After Story" width="900" height="609" />
@@ -27,6 +27,7 @@ function Login({ erreur }) {
         {erreur && <div className="alert" role="alert">{ERREURS[erreur] ?? ERREURS.connexion}</div>}
         <a className="btn big" href="/api/auth/login">Se connecter avec Discord</a>
       </div>
+      <p className="source">Artworks : Red Dead Redemption 2 © Rockstar Games</p>
     </main>
   );
 }

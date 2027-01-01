@@ -31,7 +31,7 @@ export default function PauseMenu({ rubriques, enJeu, children }) {
     <main className="pause">
       <div className="pause-fond" aria-hidden="true">
         {rubriques.map((r, i) => (
-          <i key={r.href} className={i === vue ? 'la' : ''} style={{ backgroundImage: vues.includes(i) ? `url(${r.art})` : undefined, backgroundPosition: r.cadrage }} />
+          <i key={r.href} className={i === vue ? 'la' : ''} style={{ backgroundImage: vues.includes(i) ? `url(${r.art})` : undefined }} />
         ))}
       </div>
 

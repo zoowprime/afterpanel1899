@@ -3,7 +3,10 @@
 export const BACKGROUNDS = [
   'cavaliers', 'campement', 'cloture', 'saloon', 'sombrero', 'escalier', 'plaines',
   'champ-en-feu', 'neige', 'poncho', 'feu-de-camp', 'corset', 'rails', 'foret',
-].map((name) => `/backgrounds/${name}.jpg`);
+].map((name) => `/backgrounds/${name}.jpg`).concat(
+  // Artworks officiels de Red Dead Redemption 2 (© Rockstar Games).
+  ['arthur', 'bande', 'poker'].map((name) => `/rdr2/${name}.webp`),
+);
 export const BACKGROUND_SECONDS = 14; // durée de chaque image
 // Visibilité des images (0 = invisible, 1 = pleine). Bas pour qu'elles se fondent dans le fond sombre.
 export const BACKGROUND_OPACITY = 0.5;
