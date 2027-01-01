@@ -242,7 +242,7 @@ export async function cancelJob(db, job) {
 }
 
 /** Entreprise dissoute : les salaires dus et le reste de la caisse sont versés, les livraisons en route reviennent au vendeur. */
-export async function closeCompany(db, companyId) {
+export async function closeCompany(db, companyId, { keepCash } = {}) {
   const { rows: open } = await db.query('SELECT discord_id FROM shifts WHERE company_id = $1 AND ended_at IS NULL', [companyId]);
   const char = async (id) => (await db.query('SELECT * FROM characters WHERE discord_id = $1', [id])).rows[0];
   for (const { discord_id: id } of open) { const c = await char(id); if (c) await endShift(db, c); }
@@ -253,6 +253,7 @@ export async function closeCompany(db, companyId) {
     if (c && (await openTill(db, companyId))) await payDue(db, companyId, c, null);
   }
   const { rows: [co] } = await db.query('SELECT owner_id, name FROM companies WHERE id = $1', [companyId]);
+  if (keepCash) await keepCash(); // argent qui n'appartient pas au chef (le Trésor)
   const owner = await char(co.owner_id);
   const left = await openTill(db, companyId);
   if (owner && left) {

@@ -145,3 +145,14 @@ export function comaUntil(c, now = new Date()) {
 export function assertNotComa(c) {
   if (comaUntil(c)) throw new GameError('Ton personnage est dans le coma : attends la fin du coma.');
 }
+
+/** Cellule et menottes : jusqu'à quand, ou null. */
+const future = (iso, now = new Date()) => (iso && new Date(iso) > now ? new Date(iso) : null);
+export const jailUntil = (c) => future(c?.jail_until);
+export const cuffedUntil = (c) => future(c?.cuffed_until);
+/** Libre de ses mouvements : ni coma, ni cellule, ni menottes. À utiliser pour tout ce qui demande d'agir. */
+export function assertFree(c) {
+  assertNotComa(c);
+  if (jailUntil(c)) throw new GameError('Tu es en cellule : attends ta sortie.');
+  if (cuffedUntil(c)) throw new GameError('Tu es menotté : tu ne peux pas faire ça.');
+}

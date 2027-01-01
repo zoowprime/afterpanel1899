@@ -15,7 +15,7 @@ const API = '/api/carte';
 const catOf = (p) => MAP_ICONS[iconOf(p)]?.cat ?? null;
 const norm = (s) => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-export default function Carte({ places, pins, alerts, companies, fond, enJeu, isStaff, isModerator }) {
+export default function Carte({ places, pins, alerts, calls, companies, fond, enJeu, isStaff, isModerator }) {
   const { run, busy, toastEl, setToast } = useAction();
   const box = useRef(null);
   const frame = useRef(null);
@@ -154,20 +154,29 @@ export default function Carte({ places, pins, alerts, companies, fond, enJeu, is
       }).addTo(group);
       m.on('click', () => run('/api/medecin', { action: 'done', id: a.id }, 'Intervention effectuée.').then((good) => { if (good) m.remove(); }));
     }
+    for (const a of calls) {
+      const m = L.marker(pos(a.x, a.y), {
+        icon: L.divIcon({ className: 'carte-ancre', html: alertElement(a.reason, 'etoile'), iconSize: [0, 0] }),
+        title: 'Clique pour classer l’appel', alt: `Appel : ${a.reason}`, zIndexOffset: 3000,
+      }).addTo(group);
+      m.on('click', () => run('/api/police', { action: 'call_done', call: a.id }).then((good) => { if (good) m.remove(); }));
+    }
     return () => group.remove();
-  }, [ctx, alerts, pos, run]);
+  }, [ctx, alerts, calls, pos, run]);
 
-  // « Voir sur la carte » : /carte?intervention=12 amène la vue sur le blessé.
-  const wanted = Number(useSearchParams().get('intervention'));
+  // « Voir sur la carte » : /carte?intervention=12 amène la vue sur le blessé, ?appel=12 sur le lieu de l'appel.
+  const params = useSearchParams();
+  const wanted = Number(params.get('intervention'));
+  const wantedCall = Number(params.get('appel'));
   useEffect(() => {
-    const a = ctx && alerts.find((x) => x.id === wanted);
+    const a = ctx && (alerts.find((x) => x.id === wanted) ?? calls.find((x) => x.id === wantedCall));
     if (!a) return;
     const zoom = Math.max(ctx.map.getZoom(), 2.5);
     // Un peu au-dessus du centre, pour que le viseur ne cache pas l'icône.
     const target = ctx.map.project(pos(a.x, a.y), zoom).add([0, 95]);
     ctx.map.flyTo(ctx.map.unproject(target, zoom), zoom, { duration: 0.8 });
     window.history.replaceState(null, '', '/carte'); // le même bouton doit pouvoir resservir
-  }, [ctx, alerts, wanted, pos]);
+  }, [ctx, alerts, calls, wanted, wantedCall, pos]);
 
   // ---------- Clic sur la carte : centre le viseur, ou ajoute un point au tracé ----------
   const tracing = mode?.type === 'trace';

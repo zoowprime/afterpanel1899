@@ -7,6 +7,8 @@ import { companyOf, companyView, loadCompany } from '@/lib/company';
 import { metierView } from '@/lib/metier';
 import { loadInventory } from '@/lib/game';
 import { isMedic, loadAlerts } from '@/lib/medecin';
+import { activeLaws, governmentView, seedLaws } from '@/lib/etat';
+import { policeView } from '@/lib/police';
 import { CITIES } from '@/lib/companies';
 
 export default async function MetiersPage() {
@@ -24,6 +26,13 @@ export default async function MetiersPage() {
   for (const { id } of ids) all.push(companyView(await loadCompany(db, id), me));
   const mine = all.find((x) => x.id === myId) ?? null;
 
+  // Le bureau propre à la police et au gouvernement.
+  const bureau = await transaction(async (client) => {
+    if (mine?.typeKey === 'sdpd') { await seedLaws(client); return { police: { ...(await policeView(client, me)), laws: await activeLaws(client) } }; }
+    if (mine?.typeKey === 'gouvernement') { await seedLaws(client); return { gouv: await governmentView(client, await loadCompany(client, myId), me) }; }
+    return {};
+  });
+
   const { rows: apps } = await query("SELECT company_id FROM applications WHERE discord_id = $1 AND status = 'pending'", [me]);
   const inv = await loadInventory(c.id);
 
@@ -36,6 +45,7 @@ export default async function MetiersPage() {
         me={me}
         mine={mine}
         metier={metier}
+        {...bureau}
         companies={all.map(({ id, name, typeKey, typeLabel, leaderTitle, leader, city, description, isOpen, employees, maxEmployees }) =>
           ({ id, name, typeKey, typeLabel, leaderTitle, leader, city, description, isOpen, employees, maxEmployees }))}
         pending={apps.map((a) => a.company_id)}

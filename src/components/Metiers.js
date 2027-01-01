@@ -8,10 +8,12 @@ import Atelier from './metier/Atelier';
 import Comptoir from './metier/Comptoir';
 import Commandes from './metier/Commandes';
 import Caisse from './metier/Caisse';
+import Police from './loi/Police';
+import Gouvernement from './loi/Gouvernement';
 
 const kg = (n) => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export default function Metiers({ me, mine, metier, companies, pending, employed, cities, bag }) {
+export default function Metiers({ me, mine, metier, police, gouv, companies, pending, employed, cities, bag }) {
   const { run, busy, toastEl } = useAction();
   const [tab, setTab] = useState(mine ? 'mine' : 'ville');
   const [open, setOpen] = useState(null);
@@ -26,7 +28,7 @@ export default function Metiers({ me, mine, metier, companies, pending, employed
         <button type="button" role="tab" aria-selected={tab === 'ville'} className={`tab${tab === 'ville' ? ' active' : ''}`} onClick={() => setTab('ville')}>Entreprises de la ville · {companies.length}</button>
       </div>
 
-      {tab === 'mine' && (mine ? <MyCompany co={mine} m={metier} companies={companies} me={me} cities={cities} bag={bag} act={act} work={work} busy={busy} /> : (
+      {tab === 'mine' && (mine ? <MyCompany co={mine} m={metier} police={police} gouv={gouv} companies={companies} me={me} cities={cities} bag={bag} act={act} work={work} busy={busy} /> : (
         <section className="card" style={{ textAlign: 'center', borderStyle: 'dashed' }}>
           <div className="h2">Tu n’as pas d’emploi</div>
           <p className="muted" style={{ margin: '8px 0 14px' }}>Regarde les entreprises de la ville : celles qui sont ouvertes recrutent.</p>
@@ -101,7 +103,7 @@ function CompanyModal({ c, onClose, busy, canApply, pending, employed, isMine, o
   );
 }
 
-function MyCompany({ co, m, companies, me, cities, bag, act, work, busy }) {
+function MyCompany({ co, m, police, gouv, companies, me, cities, bag, act, work, busy }) {
   const isBoss = co.role === 'boss';
   const isLead = co.role === 'boss' || co.role === 'co';
   const [cfg, setCfg] = useState({ city: co.city, description: co.description, isOpen: co.isOpen });
@@ -109,7 +111,10 @@ function MyCompany({ co, m, companies, me, cities, bag, act, work, busy }) {
   const [names, setNames] = useState({});
   const [dep, setDep] = useState({ key: bag[0]?.key ?? '', qty: 1 });
   const todo = m.orders.filter((o) => (o.out ? o.status === 'shipped' : o.status === 'pending' || o.status === 'accepted')).length;
+  const asked = gouv?.permits.filter((p) => p.status === 'pending').length;
   const VUES = [
+    ...(police ? [['registre', 'Registre'], ['avis', 'Avis de recherche'], ['cellules', 'Cellules et scellés']] : []),
+    ...(gouv ? [['lois', 'Lois'], ['tresor', 'Trésor'], ['licences', `Licences${asked ? ` · ${asked}` : ''}`], ['peuple', 'Peuple']] : []),
     ...(m.recettes.length ? [['atelier', 'Atelier']] : []),
     ['comptoir', 'Comptoir'],
     ['commandes', `Commandes${todo ? ` · ${todo}` : ''}`],
@@ -141,6 +146,8 @@ function MyCompany({ co, m, companies, me, cities, bag, act, work, busy }) {
         ))}
       </div>
 
+      {police && ['registre', 'avis', 'cellules'].includes(vue) && <Police vue={vue} p={police} laws={police.laws} me={me} onDuty={Boolean(m.shift)} />}
+      {gouv && ['lois', 'tresor', 'licences', 'peuple'].includes(vue) && <Gouvernement vue={vue} g={gouv} isLead={isLead} companies={companies} coId={co.id} />}
       {vue === 'atelier' && <Atelier m={m} type={co.typeKey} stored={co.stored} bag={bag} act={work} busy={busy} />}
       {vue === 'comptoir' && <Comptoir co={co} m={m} me={me} act={work} busy={busy} />}
       {vue === 'commandes' && <Commandes co={co} m={m} companies={companies} act={work} busy={busy} />}

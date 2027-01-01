@@ -1,6 +1,6 @@
 import { route, ok, str, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
-import { addHistory, addItem, assertNotComa, GameError, isEnJeu, money, notify, removeItem, rpName } from '@/lib/game';
+import { addHistory, addItem, assertFree, GameError, isEnJeu, money, notify, removeItem, rpName } from '@/lib/game';
 import { loadCompany, roleIn } from '@/lib/company';
 import { ITEMS } from '@/lib/items';
 import { sendLog } from '@/lib/discord';
@@ -8,6 +8,7 @@ import {
   cancelJob, cleanLines, drawBonus, endShift, fitsAfter, goodsOf, isCents, isGoods, itemsLabel, moveCash, moveWallet, openShift, outputsOf,
   payDue, pendingBills, putBack, putGoods, sweep, takeGoods, telegramLeads, tire,
 } from '@/lib/metier';
+import { takeTax } from '@/lib/etat';
 import { fatigueDe, DUREE_MIN, getRecette, MAX_WAGE_CENTS, NOTE_MINUTES, QUALITES, qualiteDe } from '@/lib/metiers-config';
 
 // Socle commun des métiers : service, caisse, atelier, comptoir, commandes entre entreprises.
@@ -29,7 +30,7 @@ export const POST = route(async ({ user, body }) => {
     const { rows: [c] } = await client.query('SELECT * FROM characters WHERE discord_id = $1', [me]);
     need(c, 'Crée d’abord ton personnage.');
     need(isEnJeu(c), 'Clique d’abord sur « Je suis en jeu ».');
-    assertNotComa(c);
+    assertFree(c);
     if (action === 'bill_pay' || action === 'bill_refuse') return answerBill(client, c, body);
 
     const data = await loadCompany(client, int(body.company));
@@ -88,6 +89,7 @@ const ACTIONS = {
     return { message: `${money(body.cents)} dans la caisse.`, log: { emoji: '💰', title: 'Apport en caisse', fields: [company, { name: '💵 Montant', value: money(body.cents) }] } };
   },
   async cash_out({ client, c, me, co, body, isBoss, company }) {
+    need(co.type_key !== 'gouvernement', 'L’argent du Trésor sort par un versement public, dans l’onglet Trésor.');
     need(isBoss, 'Seul le chef prend de l’argent dans la caisse.');
     need(isCents(body.cents) && body.cents > 0, 'Montant invalide.');
     await moveCash(client, co.id, -body.cents, { kind: 'retrait', label: `Retrait de ${rpName(c)}`, actor: me });
@@ -235,6 +237,8 @@ const ACTIONS = {
     async effect(o, goods) {
       await moveCash(x.client, o.buyer_id, -o.total_cents, { kind: 'achat', label: `Commande n° ${o.id} (${o.seller})`, actor: x.me });
       await moveCash(x.client, o.seller_id, o.total_cents, { kind: 'vente', label: `Commande n° ${o.id} (${o.buyer})`, actor: x.me });
+      const { rows: [seller] } = await x.client.query('SELECT id, name, type_key FROM companies WHERE id = $1', [o.seller_id]);
+      await takeTax(x.client, seller, o.total_cents, { label: `commande n° ${o.id}`, actor: x.me });
       await putGoods(x.client, o.buyer_id, goods);
     },
   }),
@@ -280,6 +284,7 @@ async function answerBill(client, c, body) {
     await takeGoods(client, co.id, goods);
     for (const [key, qty] of Object.entries(goods)) await addItem(client, c.id, key, qty);
     await moveCash(client, co.id, b.total_cents, { kind: 'vente', label: `Note n° ${b.id} (${rpName(c)})`, actor: b.seller_id });
+    await takeTax(client, co, b.total_cents, { label: `note n° ${b.id}`, actor: b.seller_id });
     await addHistory(client, c.id, c.discord_id, 'Note payée', `${money(b.total_cents)} à ${co.name}`);
   }
   await client.query('UPDATE bills SET status = $2, decided_at = NOW() WHERE id = $1', [b.id, pays ? 'paid' : 'refused']);

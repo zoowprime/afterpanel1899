@@ -2,11 +2,13 @@ import './globals.css';
 import Background from '@/components/Background';
 import TopBar from '@/components/TopBar';
 import { BandeauMedecin } from '@/components/AlertesMedecin';
+import Garde from '@/components/loi/Garde';
 import StillThere from '@/components/StillThere';
 import NotesClient from '@/components/metier/NotesClient';
 import { loadPlayer } from '@/lib/player';
 import { comaUntil } from '@/lib/game';
 import { query } from '@/lib/db';
+import { watchState } from '@/lib/police';
 import { alertsVersion, isMedic, loadAlerts } from '@/lib/medecin';
 
 export const metadata = {
@@ -28,6 +30,7 @@ export default async function RootLayout({ children }) {
   const { user, character, enJeu } = await loadPlayer('none');
   const medic = enJeu && !comaUntil(character) && await isMedic({ query }, user.discord_id);
   const alerts = medic ? await loadAlerts({ query }, user.discord_id) : [];
+  const garde = character && enJeu ? await watchState({ query }, user, character) : null;
   return (
     <html lang="fr">
       <head>
@@ -49,6 +52,7 @@ export default async function RootLayout({ children }) {
           </div>
         )}
         {medic && <BandeauMedecin alerts={alerts} version={alertsVersion(alerts)} />}
+        {garde && <Garde {...garde} />}
         {children}
         {enJeu && <NotesClient />}
         {enJeu && <StillThere lastCheckAt={new Date(character.last_check_at).toISOString()} />}

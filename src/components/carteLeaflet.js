@@ -54,13 +54,13 @@ export function markerElement(p, isPin, printed) {
   return el;
 }
 
-/** Icône verte qui clignote, entourée d'ondes : le lieu d'une intervention. */
-export function alertElement(name) {
+/** Icône qui clignote, entourée d'ondes : le lieu d'une intervention (verte) ou d'un appel à la police (bleue). */
+export function alertElement(name, icon = 'medecin') {
   const el = document.createElement('div');
-  el.className = 'carte-pion urgence';
+  el.className = `carte-pion urgence${icon === 'etoile' ? ' police' : ''}`;
   for (let i = 0; i < 3; i += 1) el.appendChild(document.createElement('i'));
   const nom = document.createElement('span');
   nom.textContent = name;
-  el.append(iconElement('medecin'), nom);
+  el.append(iconElement(icon), nom);
   return el;
 }

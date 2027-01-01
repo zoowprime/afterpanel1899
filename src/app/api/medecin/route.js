@@ -1,6 +1,6 @@
 import { route, ok, int } from '@/lib/api';
 import { query, transaction } from '@/lib/db';
-import { addHistory, assertNotComa, GameError, getCharacter, isEnJeu, rpName } from '@/lib/game';
+import { addHistory, assertFree, GameError, getCharacter, isEnJeu, rpName } from '@/lib/game';
 import { alertsVersion, holderAvailable, isMedic, loadAlerts } from '@/lib/medecin';
 import { sendLog } from '@/lib/discord';
 
@@ -28,7 +28,7 @@ export const POST = route(async ({ user, body }) => {
 
     if (action === 'take') {
       if (!isEnJeu(c)) throw new GameError('Clique d’abord sur « Je suis en jeu ».');
-      assertNotComa(c);
+      assertFree(c);
       if (mine) return null;
       if (!['open', 'taken'].includes(a.status) || a.coma_until <= new Date().toISOString()) throw new GameError('Cette alerte est terminée.');
       if (a.status === 'taken' && await holderAvailable(client, a.medic_id)) throw new GameError('Un autre médecin a déjà pris cette intervention.');
