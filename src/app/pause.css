@@ -1,0 +1,108 @@
+/* Accueil et connexion : le menu pause (pan rouge déchiré, artwork noir et blanc). Puis les pages du wiki. */
+.pause { position: relative; isolation: isolate; display: grid; grid-template-columns: min(35vw, 500px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; height: 100dvh; min-height: 560px; overflow: hidden; background: #050505; }
+.pause-fond { position: absolute; inset: 0; z-index: -2; }
+.pause-fond i { position: absolute; inset: 0; left: 26%; background: 22% 0 / cover no-repeat; opacity: 0; filter: grayscale(1) brightness(1.75) contrast(1.15); transform: scale(1.03); transition: opacity .55s ease, transform 5s ease-out; }
+.pause-fond .la { opacity: 1; transform: none; }
+.pause-fond::after { content: ''; position: absolute; inset: 0; background: url('/ui/rayures.webp') 0 0 / 900px, linear-gradient(180deg, rgba(5,5,5,.5), rgba(5,5,5,.05) 30%, rgba(5,5,5,.35) 66%, rgba(5,5,5,.94)), radial-gradient(ellipse at 60% 40%, transparent 40%, rgba(5,5,5,.7)); }
+
+/* Le pan rouge dépasse de sa colonne : sa déchirure part en biais vers le bas. */
+.pause-rouge { grid-row: 1 / -1; position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2vh; padding: 3.4vh 0 4vh clamp(26px, 3.2vw, 56px); animation: pan .5s cubic-bezier(.2,.8,.2,1); }
+.pause-rouge::before { content: ''; position: absolute; z-index: -1; inset: 0 -9% 0 0; background: url('/ui/pause-rouge.webp') left top / 100% 100%; }
+@keyframes pan { from { transform: translateX(-60%); } }
+.pause-logo { width: min(68%, 34vh); height: auto; filter: drop-shadow(0 5px 10px rgba(40,0,0,.5)); }
+.pause-rouge ul { list-style: none; margin: 0; padding: 0; }
+/* Chaque ligne est posée un peu de travers, comme découpée à la main. */
+.pause-rouge li { animation: pan .45s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(80ms + var(--i) * 35ms); }
+.pause-rouge li:nth-child(4n+2) { margin-left: 10px; } .pause-rouge li:nth-child(4n+3) { margin-left: -3px; } .pause-rouge li:nth-child(4n) { margin-left: 15px; }
+.pause-rouge nav a { display: inline-flex; align-items: center; gap: 12px; padding: .06em .3em .04em 0; font-family: var(--font-title); font-size: clamp(30px, 6.3vh, 58px); line-height: 1.06; text-transform: uppercase; letter-spacing: .5px; color: #0b0505; transform-origin: 0 50%; transition: color .12s, transform .16s; }
+.pause-rouge li:nth-child(odd) a { transform: rotate(-1.3deg); } .pause-rouge li:nth-child(3n) a { transform: rotate(.9deg); }
+.pause-rouge nav a:hover, .pause-rouge nav a.vise { color: #fff; }
+.pause-rouge li a:hover, .pause-rouge li a.vise { transform: translateX(8px) rotate(-.6deg); }
+.pause-rouge a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.pause-droite { display: flex; flex-direction: column; align-items: flex-end; gap: 16px; padding: 4.4vh 44px 12px 80px; overflow-y: auto; scrollbar-width: none; }
+.fiche { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; text-align: right; }
+.fiche h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(44px, 5.4vw, 84px); line-height: .92; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 2px 22px #000, 0 1px 3px #000; overflow-wrap: anywhere; }
+.fiche p { margin: 0; font-size: 18px; text-shadow: 0 1px 4px #000, 0 0 12px #000; }
+/* Lignes du menu : libellé à gauche, valeur à droite. */
+.lignes-menu { width: min(430px, 100%); margin: 0; }
+.lignes-menu > * { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 42px; margin-bottom: 3px; padding: 7px 16px; background: linear-gradient(180deg, rgba(38,36,34,.94), rgba(22,21,20,.94)); border-bottom: 1px solid rgba(236,232,223,.18); line-height: 1.15; }
+.lignes-menu dt { font-family: var(--font-sub); font-variant-caps: small-caps; font-size: 20px; }
+.lignes-menu dd { margin: 0; text-align: right; color: var(--muted); overflow-wrap: anywhere; }
+.lignes-menu dd a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.pause .pointage { width: min(430px, 100%); justify-content: space-between; gap: 14px; padding: 12px 12px 12px 18px; }
+.pause .pointage-etat { min-width: 0; }
+.pause .pointage .btn { min-height: 48px; padding: 0 22px; font-size: 22px; }
+.pause .pointage-aide { width: min(430px, 100%); margin-top: -14px; padding: 7px 16px; background: rgba(8,8,8,.86); color: var(--muted); }
+.pause-droite .alert, .pause-droite .card { width: min(430px, 100%); }
+
+.pause-pied { grid-column: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 0 44px 0 80px; padding: 14px 0 20px; border-top: 2px solid rgba(236,232,223,.55); }
+.pause-pied p { margin: 0; line-height: 1.2; }
+.pause-pied b { display: block; font-family: var(--font-sub); font-variant-caps: small-caps; font-weight: 400; font-size: 28px; line-height: 1.05; }
+.pause-pied > div { display: flex; align-items: center; gap: 14px; }
+
+/* ---------- Connexion ---------- */
+.pause.connexion { grid-template-columns: min(44vw, 640px) 1fr; }
+.connexion .pause-rouge { justify-content: center; gap: 26px; padding-right: 9%; }
+.connexion .pause-logo { width: min(92%, 56vh); }
+.connexion .pause-fond i { left: 24%; filter: grayscale(1) contrast(1.15); background-position: 100% 0; }
+.connexion p { margin: 0; max-width: 400px; font-size: 20px; color: #fff; }
+.connexion h1 { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(46px, 7.5vh, 76px); line-height: .92; text-transform: uppercase; color: #0b0505; }
+.connexion .btn { align-self: flex-start; }
+.connexion .alert { max-width: 430px; border-image: none; border-color: #0b0505; background: #0b0505; }
+.source { align-self: end; justify-self: end; grid-column: 2; grid-row: 2; margin: 0 28px 18px !important; max-width: none !important; font-size: 14px !important; color: var(--muted) !important; }
+
+/* ---------- Wiki ---------- */
+.cartons { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); gap: 18px; }
+.carton { position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 16 / 9.4; padding: 14px 18px; isolation: isolate; background: #111; }
+.carton img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; filter: grayscale(1) contrast(1.2) brightness(.85); transition: filter .3s; }
+.carton img[src^='/rdr2/'], .wiki-vide img[src^='/rdr2/'] { filter: grayscale(1) brightness(1.4) contrast(1.1); }
+.carton:hover img[src], .carton:focus-visible img[src] { filter: none; }
+.carton::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 40%, rgba(5,5,5,.9)); }
+.carton-titre { font-family: var(--font-sub); font-variant-caps: small-caps; font-size: 30px; line-height: 1.05; }
+.carton-texte { color: #d6d0c5; }
+.tab.lien { display: flex; align-items: center; }
+.wiki-cartes { columns: 3 330px; column-gap: 18px; }
+.wiki-cartes .card { break-inside: avoid; margin-bottom: 18px; padding: 16px 18px; }
+.wiki-cartes img { display: block; width: 100%; margin-bottom: 12px; filter: grayscale(1) contrast(1.15); }
+.wiki-cartes p { margin: 6px 0 0; white-space: pre-line; }
+.wiki-vide { position: relative; display: flex; align-items: flex-end; min-height: min(56vh, 520px); padding: 26px 30px; isolation: isolate; }
+.wiki-vide img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; filter: grayscale(1) contrast(1.2) brightness(.8); }
+.wiki-vide::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(5,5,5,.95)); }
+.wiki-vide .h2 { font-size: 40px; } .wiki-vide p { margin: 4px 0 0; }
+
+/* ---------- Téléphone : le personnage en haut, le pan rouge dessous ---------- */
+@media (max-width: 760px) {
+  body:has(.pause) { padding-bottom: 0; }
+  .pause, .pause.connexion { display: flex; flex-direction: column; height: auto; min-height: 100dvh; overflow: clip; }
+  .pause-fond { bottom: auto; height: 560px; }
+  .pause-fond i, .connexion .pause-fond i { left: 0; }
+  .connexion .pause-fond i { background-position: 82% 0; }
+  /* Les blocs de droite se rangent autour du menu : nouveautés tout en bas, pour ne pas repousser les rubriques. */
+  .pause-droite { display: contents; }
+  .pause-droite > * { margin: 0 18px 12px; }
+  .pause-droite > .fiche { margin-top: calc(26px + env(safe-area-inset-top)); }
+  .pause-droite > .lignes-menu { margin-bottom: 40px; }
+  .pause-droite > .card { order: 3; margin-top: 22px; }
+  .pause-droite > .alert { order: -1; margin-top: calc(18px + env(safe-area-inset-top)); }
+  .fiche { align-items: flex-start; text-align: left; }
+  .fiche h1 { font-size: clamp(46px, 14vw, 64px); }
+  .lignes-menu, .pause .pointage, .pause .pointage-aide, .pause-droite .alert, .pause-droite .card { width: auto; }
+  .pause .pointage { flex-direction: row; align-items: center; }
+  .pause .pointage .btn { padding: 0 14px; font-size: 20px; }
+  .pause .pointage-etat small { display: none; }
+  .pause .pointage-aide { margin-top: -12px; font-size: 15px; }
+  .pause-rouge { order: 2; flex: 1; justify-content: flex-start; padding: 12px 20px 26px; gap: 0; animation: none; background: #cb0a08; }
+  .pause-rouge::before { inset: -33px 0 auto; height: 34px; background: url('/ui/pause-rouge-haut.webp') center bottom / 100% 100%; }
+  .pause-rouge nav a { font-size: 44px; padding-block: 3px; }
+  .pause-rouge:not(.seul) .pause-logo { position: absolute; top: 6px; right: 14px; width: 36%; }
+  .pause-pied { order: 4; margin: 0; padding: 8px 20px calc(18px + env(safe-area-inset-bottom)); border: 0; }
+  .pause-pied p { display: none; }
+  .pause-pied .invite { color: #fff; }
+  .connexion .pause-rouge { flex: none; margin-top: auto; padding: 18px 24px 34px; gap: 18px; }
+  .pause.connexion .pause-fond { height: 70vh; }
+  .connexion .pause-logo { width: min(86%, 320px); margin-top: -90px; align-self: center; }
+  .connexion .btn { align-self: stretch; }
+  .source { position: absolute; top: 8px; right: 0; margin: 0 14px !important; }
+  .wiki-vide { min-height: 44vh; padding: 18px; }
+}
