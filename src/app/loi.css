@@ -67,6 +67,8 @@ label.loi input { flex: none; width: 20px; height: 20px; accent-color: var(--red
   .garde { top: 58px; font-size: 16px; line-height: 1.2; }
   .garde b { display: block; font-size: 18px; }
   .affiche:nth-child(n) { transform: none; }
+  .etat-tabs { flex-wrap: wrap; overflow: visible; }
+  .dossier .kv { grid-template-columns: auto 1fr; }
   .dossier form { flex-direction: column; }
   .cellule-temps { font-size: 58px; }
 }

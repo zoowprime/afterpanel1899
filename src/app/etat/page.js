@@ -25,7 +25,7 @@ export default async function Etat({ searchParams }) {
     <main className="page">
       <div className="page-title"><h1>État de Belleshore</h1></div>
       <p className="page-sub">La loi, le gouvernement et ce que la justice te reproche.</p>
-      <nav className="tabs" aria-label="Rubriques de l’État">
+      <nav className="tabs etat-tabs" aria-label="Rubriques de l’État">
         {VUES.map(([k, label]) => (
           <Link key={k} href={`/etat?vue=${k}`} aria-current={vue === k ? 'page' : undefined} className={`tab${vue === k ? ' active' : ''}`} style={{ display: 'flex', alignItems: 'center' }}>{label}</Link>
         ))}
